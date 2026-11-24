@@ -1,6 +1,6 @@
 <template>
   <div class="bg-[#EEF2F7] min-h-screen">
-    <div class="container mx-auto px-4 max-w-screen-xl py-6 lg:py-8">
+    <div class="container mx-auto px-4 max-w-screen-xl 2xl:max-w-screen-2xl py-6 lg:py-8">
 
       <!-- Breadcrumb -->
       <nav class="breadcrumbs text-sm mb-4">

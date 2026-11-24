@@ -3,7 +3,7 @@
     class="bg-[#0F172A] pt-0 lg:min-h-[calc(var(--category-menu-height,380px)_+_24px)]"
     :style="{ '--category-menu-height': `${categoryMenuHeight}px` }"
   >
-    <div v-if="banner" class="container mx-auto px-4 lg:h-[calc(var(--category-menu-height,380px)_+_4px)] max-w-screen-xl">
+    <div v-if="banner" class="container mx-auto px-4 lg:h-[calc(var(--category-menu-height,380px)_+_4px)] max-w-screen-xl 2xl:max-w-screen-2xl">
 
       <!-- Mobile / tablet layout: main banner swiper with dots. Tablets also get the side
            banners below it in 2 columns; phones show the main banner only. The fixed desktop
@@ -73,11 +73,12 @@
              it from the nav above lands into this gap instead of covering the banner image -->
         <div class="w-72 flex-shrink-0" />
 
-        <div class="flex-1 min-w-0 grid grid-cols-3 gap-2.5">
+        <div class="flex-1 min-w-0 grid grid-cols-3 gap-2.5 2xl:flex">
 
           <!-- Large hero banner: height matches the header's category dropdown, so it fills
                the same vertical space the reserved gap on its left occupies -->
-          <div class="col-span-2 relative rounded-xl overflow-hidden group h-full">
+          <!-- 2xl: width follows the image ratio (1260x1084) so the wider container never stretches it -->
+          <div class="col-span-2 relative rounded-xl overflow-hidden group h-full 2xl:flex-none 2xl:w-[calc((var(--category-menu-height,380px)_-_12px)*1260/1084)]">
             <Swiper
               v-if="swiperReady && mainBanners.length > 1"
               :modules="mainSwiperModules"
@@ -110,7 +111,7 @@
           </div> 
 
           <!-- Right column: single vertical list, 4 visible at a time, 1 image per slide transition -->
-          <div class="relative h-full">
+          <div class="relative h-full 2xl:flex-none 2xl:w-[calc((var(--category-menu-height,380px)_-_42px)/4*310/128)]">
             <Swiper
               v-if="swiperReady && sideBanners.length"
               :modules="heroSwiperModules"
@@ -146,6 +147,19 @@
               </NuxtLink>
             </div>
           </div>
+
+          <!-- Wide screens only: uses the width left over once both banners keep their ratio -->
+          <nav class="hidden 2xl:flex flex-1 min-w-0 flex-col gap-2.5" aria-label="Lối tắt">
+            <NuxtLink
+              v-for="s in heroShortcuts"
+              :key="s.href"
+              :to="s.href"
+              class="flex-1 flex flex-col justify-center rounded-xl bg-white/5 border border-white/10 px-4 text-white hover:bg-primary hover:border-primary transition-colors"
+            >
+              <span class="font-bold leading-snug">{{ s.title }}</span>
+              <span class="mt-1 text-xs text-white/70 leading-snug">{{ s.note }}</span>
+            </NuxtLink>
+          </nav>
         </div>
       </div>
     </div>
@@ -226,6 +240,13 @@ const sideBanners = computed(() =>
 )
 
 const HERO_SWIPER_SLIDES_PER_VIEW = 4
+
+const heroShortcuts = [
+  { href: '/contact', title: 'Yêu cầu báo giá', note: 'Cho dự án, doanh nghiệp' },
+  { href: '/solutions', title: 'Giải pháp', note: 'Mạng, WiFi, camera' },
+  { href: '/products', title: 'Sản phẩm', note: 'Tất cả thiết bị' },
+  { href: '/news', title: 'Tin tức', note: 'Kiến thức, hướng dẫn' },
+]
 
 // Swiper's loop mode needs at least slidesPerView * 2 slides to loop smoothly,
 // so repeat the banner list until there's enough buffer for a seamless infinite loop.

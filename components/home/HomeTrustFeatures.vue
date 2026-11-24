@@ -1,6 +1,6 @@
 <template>
   <section class="py-2">
-    <div class="container mx-auto px-4 max-w-screen-xl">
+    <div class="container mx-auto px-4 max-w-screen-xl 2xl:max-w-screen-2xl">
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
         <div v-for="feat in features" :key="feat.title" class="flex items-center gap-3">
           <div class="bg-white/15 rounded-full p-2.5 flex-shrink-0">

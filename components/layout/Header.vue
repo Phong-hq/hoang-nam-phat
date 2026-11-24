@@ -41,7 +41,7 @@
 
     <!-- Main header: logo + search + cart + phone -->
     <header ref="mainHeader" class="relative z-30 bg-white border-b border-gray-200">
-      <div class="container mx-auto px-3 sm:px-4 py-2 md:py-1.5  max-w-screen-xl">
+      <div class="container mx-auto px-3 sm:px-4 py-2 md:py-1.5  max-w-screen-xl 2xl:max-w-screen-2xl">
 
         <!-- Brand row: logo is the visual anchor, cart alongside it -->
         <div class="flex items-center gap-4">
@@ -198,7 +198,7 @@
 
     <!-- Main site navigation -->
     <nav ref="mainNav" class="relative z-20 bg-primary hidden md:block" aria-label="Điều hướng chính">
-      <div class="container mx-auto px-4 max-w-screen-xl">
+      <div class="container mx-auto px-4 max-w-screen-xl 2xl:max-w-screen-2xl">
         <div class="flex items-center">
 
           <!-- Category menu with flyout: kept outside the nav-items list below so its
@@ -436,7 +436,8 @@ const isCategoryMenuOpen = ref(false)
 const route = useRoute()
 
 watch(() => route.path, (path) => {
-  isCategoryMenuOpen.value = path === '/'
+  // The homepage hero (also used by the /demo-banner-2-ben preview) leaves room for the open menu.
+  isCategoryMenuOpen.value = path === '/' || path === '/demo-banner-2-ben'
 }, { immediate: true })
 
 // Real rendered height of the auto-opened dropdown, shared with HomeHero so the
@@ -584,7 +585,10 @@ onMounted(() => {
   businessStore.fetchBusinessInfo()
 })
 
-const workingHourDisplay = computed(() => businessInfo.value?.working_hour ?? '8:00 - 18:00')
+// The CMS value may already start with the label the template prints.
+const workingHourDisplay = computed(() =>
+  (businessInfo.value?.working_hour ?? '8:00 - 18:00').replace(/^\s*Giờ làm việc:\s*/i, ''),
+)
 const emailDisplay = computed(() => businessInfo.value?.email ?? 'info.hoangnamphat@gmail.com')
 const phoneDisplay = computed(() => businessInfo.value?.phone?.[0] ?? '0937.813.788')
 const phoneHref = computed(() => `tel:${(businessInfo.value?.phone?.[0] ?? '0937813788').replace(/\D/g, '')}`)

@@ -1,6 +1,6 @@
 <template>
   <section class="py-12 border-y border-base-200">
-    <div class="container mx-auto px-4 max-w-screen-xl">
+    <div class="container mx-auto px-4 max-w-screen-xl 2xl:max-w-screen-2xl">
       <div class="flex items-center justify-between mb-6">
         <div class="flex items-center gap-2.5">
           <span class="w-1 h-6 bg-primary rounded-full block flex-shrink-0" />
