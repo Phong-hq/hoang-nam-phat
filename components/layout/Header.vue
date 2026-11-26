@@ -436,8 +436,7 @@ const isCategoryMenuOpen = ref(false)
 const route = useRoute()
 
 watch(() => route.path, (path) => {
-  // The homepage hero (also used by the /demo-banner-2-ben preview) leaves room for the open menu.
-  isCategoryMenuOpen.value = path === '/' || path === '/demo-banner-2-ben'
+  isCategoryMenuOpen.value = path === '/'
 }, { immediate: true })
 
 // Real rendered height of the auto-opened dropdown, shared with HomeHero so the

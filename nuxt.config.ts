@@ -136,8 +136,6 @@ export default defineNuxtConfig({
     // File font không đổi nội dung theo thời gian -> cho trình duyệt giữ 1 năm.
     '/fonts/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
     '/admin/**': { ssr: false },
-    // Trang demo cho chủ duyệt giao diện: không index, không vào sitemap.
-    '/demo-banner-2-ben': { robots: false },
     '/api/**': { cors: true },
   },
 

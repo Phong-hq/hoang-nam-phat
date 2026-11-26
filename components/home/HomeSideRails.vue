@@ -1,132 +1,115 @@
 <template>
-  <div class="bg-[#EEF2F7] min-h-screen">
-    <!-- Bản xem thử: trang chủ + 2 banner dọc hai bên. Không index, không có trong sitemap. -->
-    <HomeHero />
-    <HomeFlashSale />
-    <LazyHomeBestSellers hydrate-on-visible />
-    <div v-for="(s, i) in productSections" :key="s.id" :class="altBgs[i % 2]">
-      <LazyHomeProductSection v-bind="s.props" hydrate-on-visible />
-    </div>
-    <div :class="altBgs[productSections.length % 2]"><LazyHomeBrands hydrate-on-visible /></div>
-    <div class="bg-primary"><LazyHomeTrustFeatures hydrate-on-visible /></div>
-
-    <!-- Banner trái: Flash Sale, lấy sản phẩm thật từ store, tự chuyển từng món -->
-    <aside
-      class="side-rail left-[calc((50%_-_640px)/2_-_75px)]"
-      :class="{ 'is-placed': railPlaced }"
-      :style="railStyle"
-      aria-label="Ưu đãi Flash Sale"
-    >
-      <div class="rail-card" @mouseenter="paused = true" @mouseleave="paused = false">
-        <span class="rail-tag">
-          <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" /></svg>
-          Flash sale
-        </span>
-        <span class="rail-title">Ưu đãi<br>có hạn</span>
-        <span class="rail-bar" />
-
-        <!-- All deals stacked; only the active one is visible, so a stalled transition can never hide it -->
-        <div class="relative mt-3 h-[252px]">
-          <NuxtLink
-            v-for="(deal, i) in deals"
-            :key="deal.slug"
-            :to="`/products/${deal.slug}`"
-            class="absolute inset-0 flex flex-col group transition-opacity duration-300"
-            :class="i === dealIndex ? 'opacity-100' : 'opacity-0 pointer-events-none'"
-            :aria-hidden="i !== dealIndex"
-            :tabindex="i === dealIndex ? 0 : -1"
-          >
-            <span class="relative block aspect-square rounded-lg bg-white overflow-hidden">
-              <span v-if="deal.discount" class="absolute top-1.5 left-1.5 z-10 rounded bg-primary px-1.5 py-0.5 text-[10px] font-extrabold text-white">
-                -{{ deal.discount }}%
-              </span>
-              <NuxtImg
-                v-if="deal.image"
-                :src="deal.image"
-                :alt="deal.name"
-                width="240"
-                height="240"
-                fit="inside"
-                format="webp"
-                loading="lazy"
-                class="w-full h-full object-contain p-2 transition-transform duration-500 group-hover:scale-105"
-              />
-            </span>
-            <span class="mt-2 text-[12px] leading-[17px] text-white/90 line-clamp-3 h-[51px]">{{ deal.name }}</span>
-            <span class="mt-1 text-[15px] font-extrabold leading-tight text-[#ff4d4d]">{{ formatPrice(deal.price) }}</span>
-            <span v-if="deal.originalPrice" class="text-[12px] leading-tight text-white/65 line-through">{{ formatCurrency(deal.originalPrice) }}</span>
-            <span class="mt-1 text-[12px] font-bold text-amber-300">Còn {{ deal.quantity }} suất</span>
-          </NuxtLink>
-        </div>
-
-        <span v-if="deals.length > 1" class="mt-2 flex justify-center gap-1" aria-hidden="true">
-          <span
-            v-for="(d, i) in deals"
-            :key="d.slug"
-            class="h-1 rounded-full transition-all duration-300"
-            :class="i === dealIndex ? 'w-4 bg-primary' : 'w-1 bg-white/30'"
-          />
-        </span>
-
-        <a href="#flash-sale" class="rail-btn mt-auto">Xem tất cả</a>
-      </div>
-    </aside>
-
-    <!-- Banner phải: báo giá dự án. Zalo/điện thoại đã có nút nổi ở góc nên chỉ giữ 1 nút chính. -->
-    <aside
-      class="side-rail right-[calc((50%_-_640px)/2_-_75px)]"
-      :class="{ 'is-placed': railPlaced }"
-      :style="railStyle"
-      aria-label="Báo giá dự án"
-    >
-      <div class="rail-card">
-        <span class="rail-tag">Doanh nghiệp</span>
-        <span class="rail-title">Báo giá<br>dự án</span>
-        <span class="rail-bar" />
-
-        <!-- Ảnh một thiết bị Switch thật trong kho, nạp ở client -->
-        <span class="mt-3 block aspect-[4/3] rounded-lg bg-white overflow-hidden">
-          <NuxtImg
-            v-if="projectImage"
-            :src="projectImage.src"
-            :alt="projectImage.alt"
-            width="240"
-            height="180"
-            fit="inside"
-            format="webp"
-            loading="lazy"
-            class="w-full h-full object-contain p-2"
-          />
-        </span>
-
-        <ul class="mt-3 space-y-1.5 text-[12px] text-white/85">
-          <li v-for="item in projectScopes" :key="item" class="flex items-center gap-1.5">
-            <svg class="w-3 h-3 flex-shrink-0 text-[#ff4d4d]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-            {{ item }}
-          </li>
-        </ul>
-
-        <div class="mt-auto">
-          <a :href="phoneHref" class="block text-white hover:text-[#ff4d4d] transition-colors">
-            <span class="block text-[10px] uppercase tracking-widest text-white/60">Hotline</span>
-            <span class="block text-[15px] font-bold leading-tight">{{ phoneDisplay }}</span>
-          </a>
-          <NuxtLink to="/contact" class="rail-btn mt-2.5">Nhận báo giá</NuxtLink>
-        </div>
-      </div>
-    </aside>
-
-    <!-- Ghi chú cho người duyệt; không có trên trang thật -->
-    <div class="fixed bottom-4 left-4 z-50 max-w-xs rounded-lg bg-black/80 px-3 py-2 text-xs text-white shadow-lg">
-      <b>Bản xem thử banner 2 bên.</b>
-      <span v-if="viewportWidth && viewportWidth < 1660">
-        Màn hình đang rộng {{ viewportWidth }}px, banner chỉ hiện từ 1660px. Bấm Ctrl và phím trừ (-) để thu nhỏ trang.
+  <!-- Banner trái: Flash Sale, lấy sản phẩm thật từ store, tự chuyển từng món -->
+  <aside
+    class="side-rail left-[calc((50%_-_640px)/2_-_75px)]"
+    :class="{ 'is-placed': railPlaced }"
+    :style="railStyle"
+    aria-label="Ưu đãi Flash Sale"
+  >
+    <div class="rail-card" @mouseenter="paused = true" @mouseleave="paused = false">
+      <span class="rail-tag">
+        <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" /></svg>
+        Flash sale
       </span>
+      <span class="rail-title">Ưu đãi<br>có hạn</span>
+      <span class="rail-bar" />
+
+      <!-- All deals stacked; only the active one is visible, so a stalled transition can never hide it -->
+      <div class="relative mt-3 h-[252px]">
+        <NuxtLink
+          v-for="(deal, i) in deals"
+          :key="deal.slug"
+          :to="`/products/${deal.slug}`"
+          class="absolute inset-0 flex flex-col group transition-opacity duration-300"
+          :class="i === dealIndex ? 'opacity-100' : 'opacity-0 pointer-events-none'"
+          :aria-hidden="i !== dealIndex"
+          :tabindex="i === dealIndex ? 0 : -1"
+        >
+          <span class="relative block aspect-square rounded-lg bg-white overflow-hidden">
+            <span v-if="deal.discount" class="absolute top-1.5 left-1.5 z-10 rounded bg-primary px-1.5 py-0.5 text-[10px] font-extrabold text-white">
+              -{{ deal.discount }}%
+            </span>
+            <NuxtImg
+              v-if="deal.image"
+              :src="deal.image"
+              :alt="deal.name"
+              width="240"
+              height="240"
+              fit="inside"
+              format="webp"
+              loading="lazy"
+              class="w-full h-full object-contain p-2 transition-transform duration-500 group-hover:scale-105"
+            />
+          </span>
+          <span class="mt-2 text-[12px] leading-[17px] text-white/90 line-clamp-3 h-[51px]">{{ deal.name }}</span>
+          <span class="mt-1 text-[15px] font-extrabold leading-tight text-[#ff4d4d]">{{ formatPrice(deal.price) }}</span>
+          <span v-if="deal.originalPrice" class="text-[12px] leading-tight text-white/65 line-through">{{ formatCurrency(deal.originalPrice) }}</span>
+          <span class="mt-1 text-[12px] font-bold text-amber-300">Còn {{ deal.quantity }} suất</span>
+        </NuxtLink>
+      </div>
+
+      <span v-if="deals.length > 1" class="mt-2 flex justify-center gap-1" aria-hidden="true">
+        <span
+          v-for="(d, i) in deals"
+          :key="d.slug"
+          class="h-1 rounded-full transition-all duration-300"
+          :class="i === dealIndex ? 'w-4 bg-primary' : 'w-1 bg-white/30'"
+        />
+      </span>
+
+      <a href="#flash-sale" class="rail-btn mt-auto">Xem tất cả</a>
     </div>
-  </div>
+  </aside>
+
+  <!-- Banner phải: báo giá dự án. Zalo/điện thoại đã có nút nổi ở góc nên chỉ giữ 1 nút chính. -->
+  <aside
+    class="side-rail right-[calc((50%_-_640px)/2_-_75px)]"
+    :class="{ 'is-placed': railPlaced }"
+    :style="railStyle"
+    aria-label="Báo giá dự án"
+  >
+    <div class="rail-card">
+      <span class="rail-tag">Doanh nghiệp</span>
+      <span class="rail-title">Báo giá<br>dự án</span>
+      <span class="rail-bar" />
+
+      <!-- Ảnh một thiết bị Switch thật trong kho, nạp ở client -->
+      <span class="mt-3 block aspect-[4/3] rounded-lg bg-white overflow-hidden">
+        <NuxtImg
+          v-if="projectImage"
+          :src="projectImage.src"
+          :alt="projectImage.alt"
+          width="240"
+          height="180"
+          fit="inside"
+          format="webp"
+          loading="lazy"
+          class="w-full h-full object-contain p-2"
+        />
+      </span>
+
+      <ul class="mt-3 space-y-1.5 text-[12px] text-white/85">
+        <li v-for="item in projectScopes" :key="item" class="flex items-center gap-1.5">
+          <svg class="w-3 h-3 flex-shrink-0 text-[#ff4d4d]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+          {{ item }}
+        </li>
+      </ul>
+
+      <div class="mt-auto">
+        <a :href="phoneHref" class="block text-white hover:text-[#ff4d4d] transition-colors">
+          <span class="block text-[10px] uppercase tracking-widest text-white/60">Hotline</span>
+          <span class="block text-[15px] font-bold leading-tight">{{ phoneDisplay }}</span>
+        </a>
+        <NuxtLink to="/contact" class="rail-btn mt-2.5">Nhận báo giá</NuxtLink>
+      </div>
+    </div>
+  </aside>
 </template>
 
 <script setup lang="ts">
+// Hai banner dọc hai bên trang chủ, chỉ hiện từ 1660px (khung nội dung 1280px + đủ chỗ 150px mỗi bên).
+// Mọi việc tốn tài nguyên (theo dõi cuộn, tự chuyển sản phẩm, gọi API ảnh) chỉ chạy khi màn đủ rộng,
+// nên điện thoại / laptop không tốn thêm gì ngoài HTML đã ẩn.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useCategoryStore } from '~/stores/category.store'
@@ -136,12 +119,7 @@ import { formatCurrency, formatPrice, getProductThumbnail } from '~/utils'
 import { useProductCatalog } from '~/composables/useProductCatalog'
 import type { FlashSaleRecordWithPricing } from '~/types'
 
-useSeo({
-  title: 'Bản xem thử banner 2 bên - Hoàng Nam Phát',
-  description: 'Trang nội bộ để duyệt giao diện, không dành cho khách.',
-  noIndex: true,
-  noFollow: true,
-})
+const RAILS_MEDIA = '(min-width: 1660px)'
 
 const categoryStore = useCategoryStore()
 const { businessInfo } = storeToRefs(useBusinessStore())
@@ -185,7 +163,7 @@ async function loadProjectImage() {
   }
 }
 
-// Vị trí 2 banner: ở đầu trang thẳng hàng mép trên và cao bằng khối banner chính;
+// Vị trí: ở đầu trang thẳng hàng mép trên và cao bằng khối banner chính (HomeHero, data-hero-banners);
 // khi cuộn thì bám ngay dưới header (header thu gọn bằng transform nên đo bằng getBoundingClientRect).
 const railStyle = ref<Record<string, string>>({})
 const railPlaced = ref(false)
@@ -206,18 +184,17 @@ function placeRails() {
   railPlaced.value = true
 }
 const schedulePlace = () => { if (!frame) frame = requestAnimationFrame(placeRails) }
+
+let mql: MediaQueryList | undefined
+let active = false
 let heroObserver: ResizeObserver | undefined
 let findTimer: ReturnType<typeof setInterval> | undefined
-
-const viewportWidth = ref(0)
-const readWidth = () => (viewportWidth.value = window.innerWidth)
-
 let dealTimer: ReturnType<typeof setInterval> | undefined
+let stopCategoryWatch: (() => void) | undefined
 
-onMounted(() => {
-  if (!categoryStore.categories.length) categoryStore.fetchCategories()
-  readWidth()
-  window.addEventListener('resize', readWidth)
+function start() {
+  if (active) return
+  active = true
   window.addEventListener('resize', schedulePlace)
   window.addEventListener('scroll', schedulePlace, { passive: true })
   // Header thu gọn có transition 300ms: đo lại khi nó chạy xong.
@@ -236,41 +213,40 @@ onMounted(() => {
       }
     }
   }, 200)
-  watch(() => categoryStore.categories.length, (n) => { if (n) loadProjectImage() }, { immediate: true })
+  stopCategoryWatch = watch(() => categoryStore.categories.length, (n) => { if (n) loadProjectImage() }, { immediate: true })
   // Tự chuyển sản phẩm mỗi 3.5s; dừng khi rê chuột vào hoặc khi người dùng chọn giảm chuyển động.
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     dealTimer = setInterval(() => {
       if (!paused.value && deals.value.length > 1) dealIndex.value = (dealIndex.value + 1) % deals.value.length
     }, 3500)
   }
-})
-onBeforeUnmount(() => {
-  window.removeEventListener('resize', readWidth)
+}
+
+function stop() {
+  if (!active) return
+  active = false
   window.removeEventListener('resize', schedulePlace)
   window.removeEventListener('scroll', schedulePlace)
   document.removeEventListener('transitionend', schedulePlace)
   heroObserver?.disconnect()
   clearInterval(findTimer)
-  if (frame) cancelAnimationFrame(frame)
   clearInterval(dealTimer)
+  stopCategoryWatch?.()
+  if (frame) cancelAnimationFrame(frame)
+  frame = 0
+}
+
+const onMediaChange = () => (mql?.matches ? start() : stop())
+
+onMounted(() => {
+  mql = window.matchMedia(RAILS_MEDIA)
+  mql.addEventListener('change', onMediaChange)
+  onMediaChange()
 })
-
-const altBgs = ['bg-[#EEF2F7]', 'bg-white']
-
-// Giống trang chủ: mỗi danh mục một khu sản phẩm, theo thứ tự store trả về.
-const productSections = computed(() =>
-  categoryStore.categories.map((c) => ({
-    id: String(c.id),
-    props: {
-      label: c.description?.trim(),
-      title: c.name,
-      subtitle: c.description,
-      to: categoryPath(c.slug),
-      autoplayDelay: 4000,
-      categoryId: c.id,
-    },
-  })),
-)
+onBeforeUnmount(() => {
+  mql?.removeEventListener('change', onMediaChange)
+  stop()
+})
 </script>
 
 <style scoped>

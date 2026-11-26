@@ -15,6 +15,8 @@
     <div :class="altBgs[productSections.length % 2]"><LazyHomeBrands hydrate-on-visible /></div>
     <div class="bg-primary"><LazyHomeTrustFeatures hydrate-on-visible /></div>
     <!-- <HomeNewsletter /> -->
+    <!-- Banner dọc 2 bên (chỉ hiện từ 1660px) -->
+    <HomeSideRails />
   </div>
 </template>
 
