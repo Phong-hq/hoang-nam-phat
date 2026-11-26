@@ -60,7 +60,7 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useNewsPageStore } from '~/stores/newsPage'
-import { SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE } from '~/constants'
+import { SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE, DEFAULT_LOGO } from '~/constants'
 import { formatDate, newsPath, newsSlug, resolveOembedTags, slugify } from '~/utils'
 
 // Bài tin tức: /news/<slug>. URL cũ /news/<id> chuyển 301 sang URL có slug.
@@ -122,7 +122,7 @@ useJsonLd(
     publisher: {
       '@type': 'Organization',
       name: SITE_NAME,
-      logo: { '@type': 'ImageObject', url: `${siteUrl}${DEFAULT_OG_IMAGE}` },
+      logo: { '@type': 'ImageObject', url: `${siteUrl}${DEFAULT_LOGO}` },
     },
   },
   'jsonld-article',

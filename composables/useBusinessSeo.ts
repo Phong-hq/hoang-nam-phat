@@ -2,7 +2,7 @@
 // Applies CMS business_info (name, logo, address, phone, email) as global site meta + LocalBusiness JSON-LD
 // Call once, synchronously, in app.vue setup -- reacts to the business store once fetchBusinessInfo() resolves
 
-import { SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE, BUSINESS_POSTAL_ADDRESS } from '~/constants'
+import { SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE, DEFAULT_LOGO, BUSINESS_POSTAL_ADDRESS } from '~/constants'
 
 export function useBusinessSeo() {
   const businessStore = useBusinessStore()
@@ -11,6 +11,7 @@ export function useBusinessSeo() {
 
   const siteName = computed(() => businessStore.businessInfo?.name || SITE_NAME)
   const defaultOgImage = `${siteUrl}${DEFAULT_OG_IMAGE}`
+  const defaultLogo = `${siteUrl}${DEFAULT_LOGO}`
   const logo = computed(() => {
     const raw = businessStore.businessInfo?.logo
     if (!raw) return null
@@ -23,8 +24,8 @@ export function useBusinessSeo() {
 
   useSeoMeta({
     ogSiteName: () => siteName.value,
-    ogImage: () => logo.value ?? defaultOgImage,
-    twitterImage: () => logo.value ?? defaultOgImage,
+    ogImage: defaultOgImage,
+    twitterImage: defaultOgImage,
     description: () => description.value,
   })
 
@@ -46,8 +47,8 @@ export function useBusinessSeo() {
       '@type': 'LocalBusiness',
       name: siteName.value,
       url: siteUrl,
-      logo: logo.value ?? defaultOgImage,
-      image: logo.value ?? defaultOgImage,
+      logo: logo.value ?? defaultLogo,
+      image: defaultOgImage,
       email: info?.email,
       telephone: info?.phone[0],
       address: BUSINESS_POSTAL_ADDRESS,

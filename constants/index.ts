@@ -6,7 +6,10 @@ export const SITE_NAME = 'Hoàng Nam Phát'
 export const SITE_URL = 'https://hoangnamphat.vn'
 export const SITE_DESCRIPTION = 'Hoàng Nam Phát cung cấp router, switch, WiFi, camera, tổng đài IP và thiết bị mạng chính hãng.'
 export const DEFAULT_HOTLINE = '0937.813.788'
-export const DEFAULT_OG_IMAGE = '/hnp.png'
+// Logo -- dùng cho JSON-LD (Organization/LocalBusiness logo).
+export const DEFAULT_LOGO = '/hnp.png'
+// Banner 1200x630 khi chia sẻ link (Facebook/Zalo) -- og:image / twitter:image mặc định.
+export const DEFAULT_OG_IMAGE = '/images/og-banner.jpg'
 // Structured address for the LocalBusiness JSON-LD -- the CMS only holds it as one free-text line.
 export const BUSINESS_POSTAL_ADDRESS = {
   '@type': 'PostalAddress',

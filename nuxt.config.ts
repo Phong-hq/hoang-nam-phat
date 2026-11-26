@@ -34,6 +34,8 @@ export default defineNuxtConfig({
         { property: 'og:type', content: 'website' },
         { property: 'og:site_name', content: 'Hoàng Nam Phát' },
         { property: 'og:image', content: `${SITE_URL}${DEFAULT_OG_IMAGE}` },
+        { property: 'og:image:width', content: '1200' },
+        { property: 'og:image:height', content: '630' },
         { name: 'twitter:card', content: 'summary_large_image' },
       ],
       link: [
