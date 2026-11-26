@@ -1,8 +1,8 @@
 <template>
   <footer>
 
-    <!-- Floating contact buttons -->
-    <div class="fixed bottom-10 right-6 z-50 flex flex-col gap-3">
+    <!-- Floating contact buttons (tablet/desktop) -->
+    <div class="fixed bottom-10 right-6 z-50 hidden md:flex flex-col gap-3">
       <a
         :href="zaloHref"
         target="_blank"
@@ -22,6 +22,31 @@
         </svg>
       </a>
     </div>
+
+    <!-- Mobile: bottom contact bar instead of floating circles, so nothing covers the product grid.
+         Real <a href> links, so the global contact_click tracking still sees them. -->
+    <div class="fixed inset-x-0 bottom-0 z-50 grid grid-cols-2 border-t border-base-200 bg-white/95 backdrop-blur md:hidden pb-[env(safe-area-inset-bottom)]">
+      <a
+        :href="zaloHref"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex h-12 items-center justify-center gap-2 text-sm font-bold text-blue-600"
+      >
+        <span class="flex h-6 w-6 items-center justify-center rounded-full bg-blue-600 text-[9px] font-extrabold text-white">Zalo</span>
+        Chat Zalo
+      </a>
+      <a
+        href="tel:0937813788"
+        class="flex h-12 items-center justify-center gap-2 bg-primary text-sm font-bold text-white"
+      >
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
+        </svg>
+        Gọi ngay
+      </a>
+    </div>
+    <!-- Room for the bar so the end of the footer is not hidden under it -->
+    <div class="h-12 md:hidden" aria-hidden="true" />
 
     <!-- Main footer body -->
     <div class="bg-gray-800 text-gray-300 pt-10 pb-6">

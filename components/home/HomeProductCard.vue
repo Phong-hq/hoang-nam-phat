@@ -4,7 +4,7 @@
     class="group relative h-full bg-white rounded-xl border border-base-200 overflow-hidden hover:shadow-lg hover:border-primary/20 transition-all duration-300 flex flex-col"
   >
     <!-- Image area -->
-    <div class="relative bg-base-100 overflow-hidden aspect-square">
+    <div class="relative bg-base-200 overflow-hidden aspect-square">
       <!-- Discount badge -->
       <span
         v-if="product.discount"
@@ -50,7 +50,7 @@
         width="300"
         height="300"
         loading="lazy"
-        class="w-full h-full object-contain p-4 transition-transform duration-500 group-hover:scale-105 group-hover:-translate-y-1 group-hover:drop-shadow-xl"
+        class="w-full h-full object-contain p-4 mix-blend-multiply transition-transform duration-500 group-hover:scale-105 group-hover:-translate-y-1 group-hover:drop-shadow-xl"
       />
     </div>
 
@@ -59,7 +59,7 @@
       <span class="text-[10px] font-bold uppercase tracking-widest text-base-content/70">
         {{ product.brand }}
       </span>
-      <h3 class="text-sm font-medium text-base-content mt-0.5 line-clamp-2 leading-snug h-10">
+      <h3 class="text-sm font-medium text-base-content mt-0.5 line-clamp-3 leading-snug h-[4.125rem]">
         {{ product.name }}
       </h3>
 
@@ -89,8 +89,17 @@
 
       <div class="flex-1" />
 
-      <!-- CTA -->
+      <!-- CTA: no price -> ask for a quote instead of adding a priceless item to the cart -->
       <button
+        v-if="!(product.price > 0)"
+        class="btn btn-outline btn-primary btn-sm w-full mt-3 font-semibold gap-1.5"
+        @click.stop.prevent="requestQuote()"
+      >
+        <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5m-9 6 2.5-3H18a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v14z" /></svg>
+        Nhận báo giá
+      </button>
+      <button
+        v-else
         class="btn btn-primary btn-sm w-full mt-3 text-white font-semibold gap-1.5"
         :disabled="product.inStock === false"
         @click.stop.prevent="handleAddToCart"
@@ -112,6 +121,7 @@
 import { formatCurrency, formatPrice } from '~/utils'
 import { useCartStore } from '~/stores/cart.store'
 import { useUiStore } from '~/stores/ui.store'
+import { useQuoteRequest } from '~/composables/useQuoteRequest'
 import type { HomeProduct } from '~/types'
 
 const props = defineProps<{ product: HomeProduct }>()
@@ -120,6 +130,7 @@ const wishlisted = ref(false)
 
 const cartStore = useCartStore()
 const uiStore = useUiStore()
+const { requestQuote } = useQuoteRequest()
 
 function handleAddToCart() {
   if (props.product.inStock === false) return

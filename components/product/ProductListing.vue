@@ -139,7 +139,7 @@
                 class="group card h-full bg-white border border-base-200 shadow-md hover:shadow-xl hover:border-primary/20 transition-all duration-300 rounded-xl overflow-hidden flex flex-col"
                 @click="productStore.setSelectedProduct(item)"
               >
-                <figure class="relative aspect-square overflow-hidden bg-base-200 p-3">
+                <figure class="relative aspect-square overflow-hidden bg-base-200 p-4">
                   <span
                     v-if="getDiscountPercent(item)"
                     class="absolute top-2 left-2 z-10 bg-primary text-white text-sm font-extrabold px-2.5 py-1 rounded shadow-md"
@@ -156,12 +156,12 @@
                     loading="lazy"
                     decoding="async"
                     sizes="(max-width: 640px) 50vw, 300px"
-                    class="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105 group-hover:-translate-y-1 group-hover:drop-shadow-xl"
+                    class="w-full h-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-105 group-hover:-translate-y-1 group-hover:drop-shadow-xl"
                   />
                 </figure>
                 <div class="card-body p-4 flex flex-col flex-1">
                   <span v-if="item.brand" class="badge badge-ghost badge-sm">{{ item.brand.name }}</span>
-                  <h2 class="card-title text-sm leading-snug line-clamp-2 h-11">{{ item.name }}</h2>
+                  <h2 class="card-title text-sm leading-snug line-clamp-3 h-[4.125rem]">{{ item.name }}</h2>
                   <div class="mt-1 min-h-[34px]">
                     <div
                       class="text-xs text-base-content/40 line-through leading-none mb-0.5"
@@ -173,6 +173,15 @@
                   </div>
                   <div class="flex-1" />
                   <button
+                    v-if="!(item.unit_price > 0)"
+                    class="btn btn-outline btn-primary btn-sm w-full mt-3 font-semibold gap-1.5"
+                    @click.stop.prevent="requestQuote()"
+                  >
+                    <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h8M8 14h5m-9 6 2.5-3H18a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v14z" /></svg>
+                    Nhận báo giá
+                  </button>
+                  <button
+                    v-else
                     class="btn btn-primary btn-sm w-full mt-3 text-white font-semibold gap-1.5"
                     @click.stop.prevent="handleAddToCart(item)"
                   >
@@ -217,6 +226,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { categoryPath, brandPath, formatCurrency, formatPrice, getProductThumbnail } from '~/utils'
+import { useQuoteRequest } from '~/composables/useQuoteRequest'
 import { useCategoryStore } from '~/stores/category.store'
 import { useBrandStore } from '~/stores/brand.store'
 import { CATEGORY_ICONS, getCategoryIconByKey } from '~/constants/categoryIcons'
@@ -635,4 +645,6 @@ function handleAddToCart(item: ProductCatalogItem) {
 
   uiStore.addToast({ type: 'success', message: 'Đã thêm sản phẩm vào giỏ hàng' })
 }
+
+const { requestQuote } = useQuoteRequest()
 </script>
