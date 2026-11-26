@@ -1,6 +1,6 @@
 <template>
   <section class="py-14">
-    <div class="container mx-auto px-4 max-w-screen-xl 2xl:max-w-screen-2xl">
+    <div class="container mx-auto px-4 max-w-screen-xl">
       <BaseSectionHeader :label="label" :title="title" :subtitle="subtitle" :to="to" />
 
       <div v-if="brands.length" class="flex gap-1.5 overflow-x-auto scrollbar-none -mt-4 mb-6">
@@ -37,11 +37,11 @@ aria-label="Tiếp" class="absolute -right-4 top-1/2 -translate-y-6 z-10 w-9 h-9
             </svg>
           </button>
 
-          <!-- Same slide width / gap as the Swiper breakpoints below (sm/lg/xl/2xl = 640/1024/1280/1536),
+          <!-- Same slide width / gap as the Swiper breakpoints below (sm/lg/xl = 640/1024/1280),
                so cards keep their size when Swiper takes over -- no layout jump on hydration. -->
           <template #fallback>
             <div class="flex gap-3 sm:gap-4 overflow-hidden">
-              <div v-for="p in activeProducts" :key="p.id" class="flex-shrink-0 pb-1 w-full sm:w-[calc((100%_-_32px)/3)] lg:w-[calc((100%_-_48px)/4)] xl:w-[calc((100%_-_64px)/5)]" :class="{ '2xl:w-[calc((100%_-_80px)/6)]': sixPerView }">
+              <div v-for="p in activeProducts" :key="p.id" class="flex-shrink-0 pb-1 w-full sm:w-[calc((100%_-_32px)/3)] lg:w-[calc((100%_-_48px)/4)] xl:w-[calc((100%_-_64px)/5)]">
                 <HomeProductCard :product="p" />
               </div>
             </div>
@@ -136,15 +136,12 @@ function toHomeProduct(item: ProductCatalogItem): HomeProduct {
 const swiper = ref<SwiperType | null>(null)
 const onSwiper = (s: SwiperType) => { swiper.value = s }
 const swiperModules = [Autoplay]
-// 2xl shows 6 cards only when there are enough of them, otherwise it keeps 5.
-const sixPerView = computed(() => activeProducts.value.length >= 6)
-const breakpoints = computed(() => ({
+const breakpoints = {
   320: { slidesPerView: 1, spaceBetween: 12 },
   640: { slidesPerView: 3, spaceBetween: 16 },
   1024: { slidesPerView: 4, spaceBetween: 16 },
   1280: { slidesPerView: 5, spaceBetween: 16 },
-  1536: { slidesPerView: sixPerView.value ? 6 : 5, spaceBetween: 16 },
-}))
+}
 const autoplayConfig = computed(() => ({
   delay: props.autoplayDelay ?? 4000,
   disableOnInteraction: false,

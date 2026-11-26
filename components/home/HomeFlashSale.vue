@@ -1,6 +1,6 @@
 <template>
   <section v-if="flashSaleRecords.length" id="flash-sale" class="py-14 bg-red-50 scroll-mt-28">
-    <div class="container mx-auto px-4 max-w-screen-xl 2xl:max-w-screen-2xl">
+    <div class="container mx-auto px-4 max-w-screen-xl">
       <!-- Header with countdown -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
         <div class="flex items-center gap-4">
@@ -66,11 +66,11 @@ aria-label="Tiếp" class="absolute -right-4 top-1/2 -translate-y-6 z-10 w-9 h-9
             </svg>
           </button>
 
-          <!-- Same slide width / gap as the Swiper breakpoints below (sm/lg/xl/2xl = 640/1024/1280/1536),
+          <!-- Same slide width / gap as the Swiper breakpoints below (sm/lg/xl = 640/1024/1280),
                so cards keep their size when Swiper takes over -- no layout jump on hydration. -->
           <template #fallback>
             <div class="flex gap-3 sm:gap-4 overflow-hidden">
-              <div v-for="p in products" :key="p.id" class="flex-shrink-0 pb-1 w-full sm:w-[calc((100%_-_32px)/3)] lg:w-[calc((100%_-_48px)/4)] xl:w-[calc((100%_-_64px)/5)]" :class="{ '2xl:w-[calc((100%_-_80px)/6)]': sixPerView }">
+              <div v-for="p in products" :key="p.id" class="flex-shrink-0 pb-1 w-full sm:w-[calc((100%_-_32px)/3)] lg:w-[calc((100%_-_48px)/4)] xl:w-[calc((100%_-_64px)/5)]">
                 <HomeFlashSaleCard :product="p" />
               </div>
             </div>
@@ -91,17 +91,14 @@ import { useFlashSaleStore } from '~/stores/flashSale.store'
 const swiper = ref<SwiperType | null>(null)
 const onSwiper = (s: SwiperType) => { swiper.value = s }
 const swiperModules = [Autoplay]
-// Swiper loop needs more slides than the widest breakpoint shows (2xl = 6).
-const MAX_SLIDES_PER_VIEW = 6
-// 2xl shows 6 cards only when there are enough of them, otherwise it keeps 5.
-const sixPerView = computed(() => products.value.length >= 6)
-const breakpoints = computed(() => ({
+// Swiper loop needs more slides than the widest breakpoint shows (xl = 5).
+const MAX_SLIDES_PER_VIEW = 5
+const breakpoints = {
   320: { slidesPerView: 1, spaceBetween: 12 },
   640: { slidesPerView: 3, spaceBetween: 16 },
   1024: { slidesPerView: 4, spaceBetween: 16 },
   1280: { slidesPerView: 5, spaceBetween: 16 },
-  1536: { slidesPerView: sixPerView.value ? 6 : 5, spaceBetween: 16 },
-}))
+}
 const autoplay = { delay: 2800, disableOnInteraction: false, pauseOnMouseEnter: true }
 
 // Countdown timer
