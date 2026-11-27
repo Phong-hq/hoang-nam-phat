@@ -1,7 +1,7 @@
 <template>
   <!-- Banner trái: Flash Sale, lấy sản phẩm thật từ store, tự chuyển từng món -->
   <aside
-    class="side-rail left-[calc((50%_-_640px)/2_-_75px)]"
+    class="side-rail side-rail-left"
     :class="{ 'is-placed': railPlaced }"
     :style="railStyle"
     aria-label="Ưu đãi Flash Sale"
@@ -25,7 +25,8 @@
           :aria-hidden="i !== dealIndex"
           :tabindex="i === dealIndex ? 0 : -1"
         >
-          <span class="relative block aspect-square rounded-lg bg-white overflow-hidden">
+          <!-- Fixed height (not aspect-square) so a wider rail does not push the button out of the card -->
+          <span class="relative block h-[126px] rounded-lg bg-white overflow-hidden">
             <span v-if="deal.discount" class="absolute top-1.5 left-1.5 z-10 rounded bg-primary px-1.5 py-0.5 text-[10px] font-extrabold text-white">
               -{{ deal.discount }}%
             </span>
@@ -63,7 +64,7 @@
 
   <!-- Banner phải: báo giá dự án. Zalo/điện thoại đã có nút nổi ở góc nên chỉ giữ 1 nút chính. -->
   <aside
-    class="side-rail right-[calc((50%_-_640px)/2_-_75px)]"
+    class="side-rail side-rail-right"
     :class="{ 'is-placed': railPlaced }"
     :style="railStyle"
     aria-label="Báo giá dự án"
@@ -74,7 +75,7 @@
       <span class="rail-bar" />
 
       <!-- Ảnh một thiết bị Switch thật trong kho, nạp ở client -->
-      <span class="mt-3 block aspect-[4/3] rounded-lg bg-white overflow-hidden">
+      <span class="mt-3 block h-[95px] rounded-lg bg-white overflow-hidden">
         <NuxtImg
           v-if="projectImage"
           :src="projectImage.src"
@@ -250,15 +251,25 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-/* 150px wide, centred in the gutter beside the 1280px container. A 1660px screen leaves
-   ~190px per side, so below 1660px there is no room and the rails stay hidden. */
+/* Centred in the gutter beside the 1280px container, growing with the gutter:
+   150px at 1660px (~190px gutter), up to 200px from ~1840px (e.g. 1920px screens).
+   Below 1660px there is no room and the rails stay hidden. */
 .side-rail {
+  --rail-w: clamp(150px, calc((100% - 1280px) / 2 - 40px), 200px);
   position: fixed;
   z-index: 30;
   top: max(13rem, calc(50vh - 14rem));
-  width: 150px;
+  width: var(--rail-w);
   height: 28rem;
   display: none;
+}
+
+.side-rail-left {
+  left: calc((50% - 640px) / 2 - var(--rail-w) / 2);
+}
+
+.side-rail-right {
+  right: calc((50% - 640px) / 2 - var(--rail-w) / 2);
 }
 
 @media (min-width: 1660px) {
@@ -273,8 +284,9 @@ onBeforeUnmount(() => {
   }
 }
 
-/* Same language as the hero's side banners: near-black card, red glow in a corner,
-   small red pill, uppercase title, short red underline. */
+/* Same language as the hero's side banners: dark slate card (lifted from near-black
+   after owner feedback), red glow in a corner, small red pill, uppercase title,
+   short red underline. */
 .rail-card {
   position: relative;
   display: flex;
@@ -283,12 +295,12 @@ onBeforeUnmount(() => {
   padding: 0.875rem 0.75rem 0.75rem;
   overflow: hidden;
   border-radius: 0.75rem;
-  border: 1px solid rgb(255 255 255 / 0.14);
+  border: 1px solid rgb(255 255 255 / 0.2);
   background:
-    radial-gradient(120% 60% at 100% 0%, rgb(229 32 32 / 0.35), transparent 60%),
-    radial-gradient(90% 40% at 0% 100%, rgb(229 32 32 / 0.18), transparent 70%),
-    linear-gradient(180deg, #161e2e 0%, #0b0f17 100%);
-  box-shadow: 0 18px 40px -12px rgb(15 23 42 / 0.55);
+    radial-gradient(120% 60% at 100% 0%, rgb(229 32 32 / 0.4), transparent 60%),
+    radial-gradient(90% 40% at 0% 100%, rgb(229 32 32 / 0.2), transparent 70%),
+    linear-gradient(180deg, #2e3d58 0%, #1e293d 100%);
+  box-shadow: 0 18px 40px -12px rgb(15 23 42 / 0.4);
 }
 
 .rail-card::before {
