@@ -536,30 +536,38 @@ function onScroll() {
   scrollFrame = requestAnimationFrame(() => {
     scrollFrame = null
     isScrolledDown.value = window.scrollY > collapseOffset.value
-    isAtTop.value = window.scrollY <= 0
+    syncCategoryMenuWithScroll(window.scrollY)
   })
 }
 
 watch(isCollapsed, updateHeaderHeight)
 
-// Category dropdown hides once scrolled down and comes back only when the page is
-// scrolled all the way to the top again -- and only if it was open when it hid.
-const isAtTop = ref(true)
+// Category dropdown hides once scrolled down past the header, and on the way back up
+// it reopens early: CATEGORY_REOPEN_EARLY px before the header expands (~445px from
+// the top in total) instead of waiting for scrollY 0. Only if it was open when it hid.
+// Raise/lower CATEGORY_REOPEN_EARLY to open it earlier/later.
+const CATEGORY_REOPEN_EARLY = 300
 let reopenCategoryMenuAtTop = false
+let lastScrollY = 0
+// True while the menu is open because scrolling reopened it (not a user click), so
+// scrolling down again hides it even though it is already below the header line.
+let openedByScroll = false
 
-watch(isScrolledDown, (down) => {
-  if (down && isCategoryMenuOpen.value) {
+function syncCategoryMenuWithScroll(y: number) {
+  const goingDown = y > lastScrollY
+  const crossedHeader = lastScrollY <= collapseOffset.value && y > collapseOffset.value
+  lastScrollY = y
+  if (!isCategoryMenuOpen.value) openedByScroll = false
+  if (goingDown && isCategoryMenuOpen.value && y > collapseOffset.value && (crossedHeader || openedByScroll)) {
     isCategoryMenuOpen.value = false
+    openedByScroll = false
     reopenCategoryMenuAtTop = true
-  }
-})
-
-watch(isAtTop, (atTop) => {
-  if (atTop && reopenCategoryMenuAtTop) {
+  } else if (!goingDown && reopenCategoryMenuAtTop && y <= collapseOffset.value + CATEGORY_REOPEN_EARLY) {
     isCategoryMenuOpen.value = true
+    openedByScroll = true
     reopenCategoryMenuAtTop = false
   }
-})
+}
 
 watch(() => route.path, () => {
   reopenCategoryMenuAtTop = false

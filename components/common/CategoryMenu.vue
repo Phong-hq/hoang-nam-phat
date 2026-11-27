@@ -47,15 +47,15 @@
          escapes the list box's overflow-hidden instead of being clipped by it. -->
     <Transition
       enter-active-class="transition-all duration-150"
-      enter-from-class="opacity-0 translate-x-1"
-      enter-to-class="opacity-100 translate-x-0"
+      enter-from-class="opacity-0"
+      enter-to-class="opacity-100"
       leave-active-class="transition-all duration-100"
       leave-from-class="opacity-100"
       leave-to-class="opacity-0"
     >
       <div
         v-if="hoveredCat"
-        class="absolute left-full z-50 ml-1 w-max max-w-[52rem] bg-white shadow-2xl rounded-xl border border-gray-100 p-4"
+        class="absolute left-full z-50 w-max max-w-[52rem] bg-white shadow-2xl rounded-r-xl rounded-bl-xl border border-gray-100 p-4"
         :style="{ top: hoveredTop + 'px' }"
       >
         <p class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
@@ -143,10 +143,9 @@ let closeFlyoutTimeout: ReturnType<typeof setTimeout> | null = null
 // Store already holds the display order -- no re-sorting here
 const orderedCategories = computed(() => categoryStore.categories)
 
-// The flyout sits a few pixels to the right of the list (ml-1 gap). Crossing that gap
-// slowly moves the pointer off root's rendered box for an instant, firing mouseleave
-// before it reaches the flyout. Delay the close briefly so a slow diagonal crossing
-// still lands back inside root (list or flyout) in time to cancel it.
+// The flyout sits flush against the list, but a diagonal move toward it can still
+// leave root's rendered box for an instant (e.g. below the hovered row), firing
+// mouseleave. Delay the close briefly so it lands back inside root in time to cancel it.
 function scheduleCloseFlyout() {
   closeFlyoutTimeout = setTimeout(() => {
     hoveredCat.value = null
