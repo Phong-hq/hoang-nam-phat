@@ -118,7 +118,7 @@ v-for="social in socialItems" :key="social.label"
 
         <!-- Contact form -->
         <div>
-          <div class="bg-white rounded-2xl border border-gray-200 shadow p-5 sm:p-8">
+          <div id="contact-form" class="scroll-mt-28 bg-white rounded-2xl border border-gray-200 shadow p-5 sm:p-8">
             <h2 class="text-xl font-bold text-gray-800 mb-1">Gửi yêu cầu tư vấn</h2>
             <p class="text-sm text-gray-500 mb-6">Điền thông tin bên dưới, đội ngũ chúng tôi sẽ liên hệ lại trong thời gian sớm nhất.</p>
 
@@ -395,12 +395,18 @@ const socialItems = computed(() => {
   return items.filter((item): item is typeof item & { href: string } => Boolean(item.href))
 })
 
+// Điền sẵn từ link, vd nút "Gửi yêu cầu báo giá" ở trang sản phẩm:
+// /contact?subject=baogiaduan&product=<tên sản phẩm>
+const route = useRoute()
+const presetSubject = String(route.query.subject ?? '')
+const presetProduct = String(route.query.product ?? '').trim()
+
 const form = reactive({
   name: '',
   phone: '',
   email: '',
-  subject: '',
-  message: '',
+  subject: SUBJECT_OPTIONS.some((o) => o.value === presetSubject) ? presetSubject : '',
+  message: presetProduct ? `Tôi cần báo giá sản phẩm: ${presetProduct}\nSố lượng: ` : '',
 })
 
 const submitting = ref(false)
