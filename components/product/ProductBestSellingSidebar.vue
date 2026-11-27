@@ -40,7 +40,7 @@ const { records } = storeToRefs(bestSellingStore)
 const items = computed<SidebarProductItem[]>(() =>
   records.value.map((record) => ({
     id: record.product.id,
-    slug: record.product.slug,
+    slug: record.product.product_slug ?? record.product.slug,
     name: record.product.name,
     image: record.product.images[0],
     price: record.product.unit_price,

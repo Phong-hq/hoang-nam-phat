@@ -83,7 +83,8 @@ function toHomeProduct(record: BestSellingRecordWithPricing): HomeProduct {
   const hasDiscount = comparePrice != null && comparePrice > unitPrice
   return {
     id: product.id,
-    slug: product.slug,
+    // Link trang chi tiết phải dùng slug sản phẩm; slug biến thể có thể lệch → trang 404
+    slug: product.product_slug ?? product.slug,
     name: product.name,
     brand,
     price: unitPrice,
