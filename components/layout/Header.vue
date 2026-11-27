@@ -646,6 +646,7 @@ function cancelCloseSearch() {
 const navItems = [
   { label: 'Trang chủ',  href: '/',          exact: true },
   { label: 'Sản phẩm',   href: '/products',  exact: false },
+  { label: 'Thương hiệu', href: '/brand',    exact: false },
   { label: 'Giải pháp',  href: '/solutions', exact: false },
   { label: 'Tin tức',    href: '/news',      exact: false },
   // { label: 'Chính sách', href: '/policy',    exact: false },
