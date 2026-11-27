@@ -102,6 +102,10 @@ export default defineNuxtConfig({
   },
 
   image: {
+    // `nuxt generate` (bản tĩnh copy lên host) không có server để chạy /_ipx, và khi
+    // tạo sẵn ảnh thì IPX dựng thư mục chứa "https:" -> lỗi ENOENT trên Windows.
+    // Bản tĩnh dùng thẳng URL ảnh gốc trên ERP; `nuxt build` (chạy Node) vẫn resize qua IPX.
+    provider: process.argv.includes('generate') ? 'none' : 'ipx',
     quality: 80,
     format: ['webp', 'avif', 'jpeg'],
     // Ảnh sản phẩm nằm trên server ERP. Domain phải có trong danh sách này thì
@@ -129,7 +133,9 @@ export default defineNuxtConfig({
     // dữ liệu riêng từng người trong HTML) -> cache HTML 5 phút trên server thay vì
     // gọi API ERP ở mỗi lượt truy cập (TTFB ~1.4s). Hết 5 phút vẫn trả bản cũ ngay
     // và làm mới ở nền, nên khách không bao giờ phải chờ.
-    '/': { swr: 300 },
+    // Riêng `nuxt generate` thì tắt: cache swr được lưu lại giữa các lần generate, nên
+    // index.html bị lấy từ lần build cũ và trỏ tới file /_nuxt/*.js không còn tồn tại.
+    '/': process.argv.includes('generate') ? {} : { swr: 300 },
     '/products/**': { ssr: true, headers: { 'cache-control': 's-maxage=3600' } },
     '/category/**': { ssr: true, headers: { 'cache-control': 's-maxage=3600' } },
     '/brand/**': { ssr: true, headers: { 'cache-control': 's-maxage=3600' } },
