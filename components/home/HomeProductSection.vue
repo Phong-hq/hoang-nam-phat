@@ -102,7 +102,16 @@ watch(brands, (newBrands) => {
 // plenty. `transform` keeps only the fields a card needs, so the full ERP product
 // objects are not serialized into the page payload (__NUXT_DATA__).
 const HOME_SECTION_LIMIT = 10
-const { data: activeProducts, status } = await useAsyncData(
+// Slim card data + the catalog prices; the flash sale price is applied in the
+// computed below (not in `transform`), so it updates when app.vue refreshes the
+// flash sale list in the browser.
+interface SectionItem {
+  card: HomeProduct
+  variantSlug?: string
+  unitPrice: number
+  comparePrice: number | null
+}
+const { data: sectionItems, status } = await useAsyncData(
   `home-section-${props.categoryId}`,
   () =>
     fetchProducts({
@@ -112,34 +121,42 @@ const { data: activeProducts, status } = await useAsyncData(
     }),
   {
     watch: [activeBrand],
-    transform: (items: ProductCatalogItem[]) => items.slice(0, HOME_SECTION_LIMIT).map(toHomeProduct),
-    default: () => [] as HomeProduct[],
+    transform: (items: ProductCatalogItem[]) => items.slice(0, HOME_SECTION_LIMIT).map(toSectionItem),
+    default: () => [] as SectionItem[],
   },
 )
 const isLoading = computed(() => status.value === 'pending')
 
-// Giá flash sale (nếu có) thắng giá catalog. Danh sách flash sale đã nạp trong
-// app.vue trước khi trang render, nên transform phía trên dùng được ngay.
-function toHomeProduct(item: ProductCatalogItem): HomeProduct {
-  const { price, originalPrice, discount } = flashSaleStore.resolvePrice(
-    [item.slug, item.variants?.slug],
-    item.unit_price,
-    item.compare_price,
-  )
+function toSectionItem(item: ProductCatalogItem): SectionItem {
   return {
-    id: item.id,
-    variantId: item.variants?.id ?? item.id,
-    slug: item.slug,
-    name: item.name,
-    brand: item.brand?.name ?? '',
-    price,
-    originalPrice,
-    discount,
-    rating: 0,
-    ratingCount: 0,
-    image: getProductThumbnail(item),
+    card: {
+      id: item.id,
+      variantId: item.variants?.id ?? item.id,
+      slug: item.slug,
+      name: item.name,
+      brand: item.brand?.name ?? '',
+      price: item.unit_price,
+      rating: 0,
+      ratingCount: 0,
+      image: getProductThumbnail(item),
+    },
+    variantSlug: item.variants?.slug,
+    unitPrice: item.unit_price,
+    comparePrice: item.compare_price,
   }
 }
+
+// Giá flash sale (nếu có) thắng giá catalog.
+const activeProducts = computed<HomeProduct[]>(() =>
+  sectionItems.value.map(({ card, variantSlug, unitPrice, comparePrice }) => {
+    const { price, originalPrice, discount } = flashSaleStore.resolvePrice(
+      [card.slug, variantSlug],
+      unitPrice,
+      comparePrice,
+    )
+    return { ...card, price, originalPrice, discount }
+  }),
+)
 
 const swiper = ref<SwiperType | null>(null)
 const onSwiper = (s: SwiperType) => { swiper.value = s }

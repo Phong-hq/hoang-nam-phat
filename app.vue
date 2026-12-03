@@ -27,6 +27,10 @@ await callOnce('app-init', () =>
   ]),
 )
 
+// Cached pages may carry a stale flash sale list -- refresh it in the browser
+// so a product just put on flash sale shows its tag and price on every page.
+onMounted(() => flashSaleStore.fetchFlashSaleProducts())
+
 // No splash overlay: a full-screen cover that only lifts after hydration made
 // the real page invisible until all JS had run, pushing LCP past 10s on mobile.
 

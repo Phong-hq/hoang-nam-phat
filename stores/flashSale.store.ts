@@ -24,9 +24,14 @@ export const useFlashSaleStore = defineStore('flashSale', () => {
   const isLoading = ref(false)
   const error = ref<string | null>(null)
   let inflight: Promise<void> | null = null
+  // Plain variable, not state: it is NOT carried over from the server payload.
+  // Product/category pages are served from cache (s-maxage, nuxt generate), so
+  // the list baked into the HTML can be stale -- the browser must always fetch
+  // a fresh list once per visit, even though `loaded` came back true from SSR.
+  let fetchedOnClient = false
 
   async function fetchFlashSaleProducts() {
-    if (loaded.value) return
+    if (import.meta.client ? fetchedOnClient : loaded.value) return
     if (inflight) return inflight
     isLoading.value = true
     error.value = null
@@ -34,6 +39,7 @@ export const useFlashSaleStore = defineStore('flashSale', () => {
       try {
         records.value = await useFlashSale().fetchFlashSaleProducts()
         loaded.value = true
+        if (import.meta.client) fetchedOnClient = true
       } catch {
         error.value = 'Không thể tải dữ liệu flash sale'
       } finally {
