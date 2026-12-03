@@ -72,6 +72,7 @@ const brandStore = useBrandStore()
 
 // API thương hiệu không trả slug; slug chỉ có trong cây danh mục (giống /brand/<slug>
 // và sitemap), nên chỉ liệt kê thương hiệu có trong cây -- mỗi link đều mở được.
+// Chỉ hiện thương hiệu CMS đánh dấu show_on_home, giống dải thương hiệu ở trang chủ.
 const brands = computed(() => {
   const bySlug = new Map<string, CategoryBrand>()
   for (const category of categoryStore.categories) {
@@ -83,6 +84,7 @@ const brands = computed(() => {
 
   const infoById = new Map(brandStore.brands.map((b) => [b.id, b]))
   return [...bySlug.values()]
+    .filter((b) => infoById.get(b.id)?.show_on_home === 1)
     .map((b) => {
       const info = infoById.get(b.id)
       return {
