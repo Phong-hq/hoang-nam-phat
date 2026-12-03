@@ -55,8 +55,9 @@
     >
       <div
         v-if="hoveredCat"
-        class="absolute left-full z-50 w-max max-w-[52rem] bg-white shadow-2xl rounded-r-xl rounded-bl-xl border border-gray-100 p-4"
-        :style="{ top: hoveredTop + 'px' }"
+        class="absolute left-full z-50 w-max max-w-[52rem] bg-white shadow-2xl rounded-r-xl border border-gray-100 p-4"
+        :class="pinBottom ? 'rounded-tl-xl' : 'rounded-bl-xl'"
+        :style="flyoutStyle"
       >
         <p class="text-sm font-bold text-gray-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
           <span
@@ -168,7 +169,22 @@ function onCatHover(cat: ProductCategoryMenuItem, event: MouseEvent) {
   const li = event.currentTarget as HTMLElement
   const container = rootRef.value
   hoveredTop.value = container ? li.getBoundingClientRect().top - container.getBoundingClientRect().top : li.offsetTop
+  rootHeight.value = container?.offsetHeight ?? 0
+  const index = orderedCategories.value.findIndex((c) => c.id === cat.id)
+  pinBottom.value = index >= orderedCategories.value.length - PIN_BOTTOM_ROWS
 }
+
+// The last rows open their flyout pinned to the menu's bottom edge instead of
+// at the row, so it never hangs below the menu. min-height keeps it reaching up
+// to the hovered row, so the mouse can move straight right into it.
+const PIN_BOTTOM_ROWS = 5
+const pinBottom = ref(false)
+const rootHeight = ref(0)
+const flyoutStyle = computed(() =>
+  pinBottom.value
+    ? { bottom: '0px', minHeight: `${Math.max(0, rootHeight.value - hoveredTop.value)}px` }
+    : { top: `${hoveredTop.value}px` },
+)
 
 // cat.icon is the icon's key into CATEGORY_ICONS. No icon shows at all when
 // the category carries no recognized key -- no fallback icon.
