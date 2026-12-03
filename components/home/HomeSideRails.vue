@@ -74,8 +74,10 @@
       <span class="rail-title">Báo giá<br>dự án</span>
       <span class="rail-bar" />
 
-      <!-- Ảnh một thiết bị Switch thật trong kho, nạp ở client -->
-      <span class="mt-3 block h-[95px] rounded-lg bg-white overflow-hidden">
+      <!-- Ảnh một thiết bị Switch thật trong kho, nạp ở client.
+           shrink-0: chiều cao cố định + overflow-hidden thì flex được phép bóp khung về 0
+           khi thẻ thấp (màn hình thấp như Mac) -> mất ảnh. aspect-ratio cũ không bị bóp. -->
+      <span class="mt-3 block h-[95px] shrink-0 rounded-lg bg-white overflow-hidden">
         <NuxtImg
           v-if="projectImage"
           :src="projectImage.src"
@@ -170,6 +172,7 @@ const railStyle = ref<Record<string, string>>({})
 const railPlaced = ref(false)
 let heroEl: HTMLElement | null = null
 let headerEl: HTMLElement | null = null
+let footerEl: HTMLElement | null = null
 let frame = 0
 function placeRails() {
   frame = 0
@@ -179,8 +182,12 @@ function placeRails() {
   const hero = heroEl.getBoundingClientRect()
   if (!hero.height) return
   const headerBottom = headerEl ? Math.max(0, headerEl.getBoundingClientRect().bottom) : 0
-  const top = Math.max(hero.top, headerBottom + 16)
+  let top = Math.max(hero.top, headerBottom + 16)
   const height = Math.min(hero.height, window.innerHeight - top - 16)
+  // Dừng ở footer: khi footer cuộn lên tới, đáy banner bám mép trên footer (cách 16px)
+  // và trôi lên theo trang thay vì đè lên footer. top âm = banner ra khỏi màn hình phía trên.
+  footerEl ??= document.querySelector<HTMLElement>('footer')
+  if (footerEl) top = Math.min(top, footerEl.getBoundingClientRect().top - 16 - height)
   railStyle.value = { top: `${Math.round(top)}px`, height: `${Math.round(height)}px` }
   railPlaced.value = true
 }
