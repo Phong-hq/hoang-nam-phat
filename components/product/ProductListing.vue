@@ -165,15 +165,15 @@
                   <div class="mt-1 min-h-[34px]">
                     <div
                       class="text-xs text-base-content/40 line-through leading-none mb-0.5"
-                      :class="{ invisible: !(item.compare_price && item.compare_price > item.unit_price) }"
+                      :class="{ invisible: !priceOf(item).originalPrice }"
                     >
-                      {{ formatCurrency(item.compare_price ?? 0) }}
+                      {{ formatCurrency(priceOf(item).originalPrice ?? 0) }}
                     </div>
-                    <p class="text-primary font-bold">{{ formatPrice(item.unit_price) }}</p>
+                    <p class="text-primary font-bold">{{ formatPrice(priceOf(item).price) }}</p>
                   </div>
                   <div class="flex-1" />
                   <button
-                    v-if="!(item.unit_price > 0)"
+                    v-if="!(priceOf(item).price > 0)"
                     class="btn btn-outline btn-primary btn-sm w-full mt-3 font-semibold gap-1.5"
                     @click.stop.prevent="requestQuote()"
                   >
@@ -232,6 +232,7 @@ import { useBrandStore } from '~/stores/brand.store'
 import { CATEGORY_ICONS, getCategoryIconByKey } from '~/constants/categoryIcons'
 import { useProductStore } from '~/stores/product.store'
 import { useCartStore } from '~/stores/cart.store'
+import { useFlashSaleStore } from '~/stores/flashSale.store'
 import { useUiStore } from '~/stores/ui.store'
 import { productCatalogService } from '~/services/productCatalog.service'
 import { categoryService } from '~/services/category.service'
@@ -625,21 +626,27 @@ const { data: seoContent } = await useAsyncData(`seo-content:${ownPath}`, async 
 
 // ---------------------------------------------------------------------------
 
+// Giá flash sale (nếu có) thắng giá catalog -- cả giá hiển thị lẫn giá vào giỏ.
+const flashSaleStore = useFlashSaleStore()
+function priceOf(item: ProductCatalogItem) {
+  return flashSaleStore.resolvePrice([item.slug, item.variants?.slug], item.unit_price, item.compare_price)
+}
+
 function getDiscountPercent(item: ProductCatalogItem) {
-  if (!item.compare_price || item.compare_price <= item.unit_price) return 0
-  return Math.round(((item.compare_price - item.unit_price) / item.compare_price) * 100)
+  return priceOf(item).discount ?? 0
 }
 
 function handleAddToCart(item: ProductCatalogItem) {
+  const { price, originalPrice, discount } = priceOf(item)
   cartStore.addItem({
     id: item.id,
     productId: item.id,
     productVariantId: item.variants?.id ?? item.id,
     name: item.name,
     thumbnail: getProductThumbnail(item),
-    price: item.unit_price,
-    originalPrice: item.compare_price ?? undefined,
-    discount: getDiscountPercent(item) || undefined,
+    price,
+    originalPrice,
+    discount,
     slug: item.slug,
   })
 

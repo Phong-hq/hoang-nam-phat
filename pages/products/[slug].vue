@@ -426,7 +426,7 @@ const variant = computed<ProductVariant | undefined>(() => product.value?.varian
 // Matched by slug, not id -- the flash_sale record's product.id is actually a
 // variant id and can collide with unrelated catalog product ids.
 const flashSaleRecord = computed(() =>
-  product.value ? flashSaleStore.records.find((r) => r.product.slug === product.value!.slug) : undefined,
+  product.value ? flashSaleStore.findBySlug(product.value.slug, product.value.variants?.slug) : undefined,
 )
 const isFlashSale = computed(() => !!flashSaleRecord.value)
 const regularPrice = computed(() => variant.value?.unit_price ?? product.value?.unit_price ?? 0)
@@ -498,15 +498,23 @@ const sidebarSubtitle = computed(() =>
 )
 
 const sidebarItems = computed<SidebarProductItem[]>(() =>
-  sidebarProducts.value.map((item) => ({
-    id: item.id,
-    slug: item.slug,
-    name: item.name,
-    image: getProductThumbnail(item),
-    price: item.unit_price,
-    comparePrice: item.compare_price,
-    raw: item,
-  })),
+  sidebarProducts.value.map((item) => {
+    // Giá flash sale (nếu có) thắng giá catalog.
+    const { price, originalPrice } = flashSaleStore.resolvePrice(
+      [item.slug, item.variants?.slug],
+      item.unit_price,
+      item.compare_price,
+    )
+    return {
+      id: item.id,
+      slug: item.slug,
+      name: item.name,
+      image: getProductThumbnail(item),
+      price,
+      comparePrice: originalPrice ?? null,
+      raw: item,
+    }
+  }),
 )
 
 const cartStore = useCartStore()

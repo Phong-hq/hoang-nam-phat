@@ -60,6 +60,7 @@ import type { Swiper as SwiperType } from 'swiper'
 import type { CategoryBrand, HomeProduct, ProductCatalogItem } from '~/types'
 import { useProductCatalog } from '~/composables/useProductCatalog'
 import { useCategoryStore } from '~/stores/category.store'
+import { useFlashSaleStore } from '~/stores/flashSale.store'
 import { getProductThumbnail } from '~/utils'
 
 const props = defineProps<{
@@ -73,6 +74,7 @@ const props = defineProps<{
 
 const { fetchProducts } = useProductCatalog()
 const categoryStore = useCategoryStore()
+const flashSaleStore = useFlashSaleStore()
 
 // Brand tabs come from the category itself, not from the CMS session record --
 // the category endpoint already carries the brands attached to that category,
@@ -116,17 +118,23 @@ const { data: activeProducts, status } = await useAsyncData(
 )
 const isLoading = computed(() => status.value === 'pending')
 
+// Giá flash sale (nếu có) thắng giá catalog. Danh sách flash sale đã nạp trong
+// app.vue trước khi trang render, nên transform phía trên dùng được ngay.
 function toHomeProduct(item: ProductCatalogItem): HomeProduct {
-  const hasDiscount = item.compare_price != null && item.compare_price > item.unit_price
+  const { price, originalPrice, discount } = flashSaleStore.resolvePrice(
+    [item.slug, item.variants?.slug],
+    item.unit_price,
+    item.compare_price,
+  )
   return {
     id: item.id,
     variantId: item.variants?.id ?? item.id,
     slug: item.slug,
     name: item.name,
     brand: item.brand?.name ?? '',
-    price: item.unit_price,
-    originalPrice: hasDiscount ? item.compare_price! : undefined,
-    discount: hasDiscount ? Math.round(((item.compare_price! - item.unit_price) / item.compare_price!) * 100) : undefined,
+    price,
+    originalPrice,
+    discount,
     rating: 0,
     ratingCount: 0,
     image: getProductThumbnail(item),

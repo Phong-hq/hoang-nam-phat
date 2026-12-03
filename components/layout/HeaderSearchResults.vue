@@ -37,10 +37,10 @@
           <p class="text-sm text-gray-800 truncate">{{ item.name }}</p>
         </div>
         <div class="text-right whitespace-nowrap">
-          <p v-if="item.compare_price && item.compare_price > item.unit_price" class="text-xs text-gray-400 line-through">
-            {{ formatCurrency(item.compare_price) }}
+          <p v-if="priceOf(item).originalPrice" class="text-xs text-gray-400 line-through">
+            {{ formatCurrency(priceOf(item).originalPrice!) }}
           </p>
-          <p class="text-sm font-bold text-primary">{{ formatPrice(item.unit_price) }}</p>
+          <p class="text-sm font-bold text-primary">{{ formatPrice(priceOf(item).price) }}</p>
         </div>
       </NuxtLink>
     </template>
@@ -55,6 +55,12 @@
 import { ref } from 'vue'
 import { formatCurrency, formatPrice, getProductThumbnail } from '~/utils'
 import type { ProductCatalogItem } from '~/types'
+import { useFlashSaleStore } from '~/stores/flashSale.store'
+
+// Giá flash sale (nếu có) thắng giá catalog.
+const flashSaleStore = useFlashSaleStore()
+const priceOf = (item: ProductCatalogItem) =>
+  flashSaleStore.resolvePrice([item.slug, item.variants?.slug], item.unit_price, item.compare_price)
 
 defineProps<{
   isLoading: boolean

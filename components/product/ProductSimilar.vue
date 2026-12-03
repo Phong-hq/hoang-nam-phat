@@ -32,10 +32,10 @@
         <div class="card-body p-3">
           <span v-if="item.brand" class="badge badge-ghost badge-sm">{{ item.brand.name }}</span>
           <h3 class="card-title text-sm line-clamp-2">{{ item.name }}</h3>
-          <p v-if="item.compare_price && item.compare_price > item.unit_price" class="text-xs text-base-content/40 line-through">
-            {{ formatCurrency(item.compare_price) }}
+          <p v-if="priceOf(item).originalPrice" class="text-xs text-base-content/40 line-through">
+            {{ formatCurrency(priceOf(item).originalPrice!) }}
           </p>
-          <p class="text-primary font-bold">{{ formatPrice(item.unit_price) }}</p>
+          <p class="text-primary font-bold">{{ formatPrice(priceOf(item).price) }}</p>
         </div>
       </NuxtLink>
     </div>
@@ -47,7 +47,13 @@ import { computed } from 'vue'
 import { formatCurrency, formatPrice, getProductThumbnail } from '~/utils'
 import { productCatalogService } from '~/services/productCatalog.service'
 import { useProductStore } from '~/stores/product.store'
+import { useFlashSaleStore } from '~/stores/flashSale.store'
 import type { ProductCatalogItem, ProductCategorySummary } from '~/types'
+
+// Giá flash sale (nếu có) thắng giá catalog.
+const flashSaleStore = useFlashSaleStore()
+const priceOf = (item: ProductCatalogItem) =>
+  flashSaleStore.resolvePrice([item.slug, item.variants?.slug], item.unit_price, item.compare_price)
 
 const props = defineProps<{
   currentSlug: string

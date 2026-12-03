@@ -13,6 +13,7 @@
 import { computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useBestSellingStore } from '~/stores/bestSelling.store'
+import { useFlashSaleStore } from '~/stores/flashSale.store'
 import type { SidebarProductItem } from './ProductSidebarList.vue'
 
 withDefaults(
@@ -37,15 +38,25 @@ withDefaults(
 const bestSellingStore = useBestSellingStore()
 const { records } = storeToRefs(bestSellingStore)
 
+// Giá flash sale (nếu có) thắng giá catalog.
+const flashSaleStore = useFlashSaleStore()
+
 const items = computed<SidebarProductItem[]>(() =>
-  records.value.map((record) => ({
-    id: record.product.id,
-    slug: record.product.product_slug ?? record.product.slug,
-    name: record.product.name,
-    image: record.product.images[0],
-    price: record.product.unit_price,
-    comparePrice: record.product.compare_price,
-  })),
+  records.value.map((record) => {
+    const { price, originalPrice } = flashSaleStore.resolvePrice(
+      [record.product.product_slug, record.product.slug],
+      record.product.unit_price,
+      record.product.compare_price,
+    )
+    return {
+      id: record.product.id,
+      slug: record.product.product_slug ?? record.product.slug,
+      name: record.product.name,
+      image: record.product.images[0],
+      price,
+      comparePrice: originalPrice ?? null,
+    }
+  }),
 )
 
 onMounted(() => {

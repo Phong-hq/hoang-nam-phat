@@ -61,6 +61,7 @@ import type { Swiper as SwiperType } from 'swiper'
 import { storeToRefs } from 'pinia'
 import type { BestSellingRecordWithPricing, HomeProduct } from '~/types'
 import { useBestSellingStore } from '~/stores/bestSelling.store'
+import { useFlashSaleStore } from '~/stores/flashSale.store'
 import { PRODUCT_IMAGE_PLACEHOLDER } from '~/constants'
 
 const swiper = ref<SwiperType | null>(null)
@@ -77,19 +78,25 @@ const breakpoints = {
 }
 const autoplay = { delay: 3500, disableOnInteraction: false, pauseOnMouseEnter: true }
 
+const flashSaleStore = useFlashSaleStore()
+
+// Giá flash sale (nếu có) thắng giá catalog -- cùng giá với khối Flash Sale.
 function toHomeProduct(record: BestSellingRecordWithPricing): HomeProduct {
   const { product, brand } = record
-  const { unit_price: unitPrice, compare_price: comparePrice } = product
-  const hasDiscount = comparePrice != null && comparePrice > unitPrice
+  const { price, originalPrice, discount } = flashSaleStore.resolvePrice(
+    [product.product_slug, product.slug],
+    product.unit_price,
+    product.compare_price,
+  )
   return {
     id: product.id,
     // Link trang chi tiết phải dùng slug sản phẩm; slug biến thể có thể lệch → trang 404
     slug: product.product_slug ?? product.slug,
     name: product.name,
     brand,
-    price: unitPrice,
-    originalPrice: hasDiscount ? comparePrice : undefined,
-    discount: hasDiscount ? Math.round(((comparePrice - unitPrice) / comparePrice) * 100) : undefined,
+    price,
+    originalPrice,
+    discount,
     rating: 0,
     ratingCount: 0,
     image: product.images[0] ?? PRODUCT_IMAGE_PLACEHOLDER,

@@ -4,6 +4,7 @@ const brandStore = useBrandStore()
 const businessStore = useBusinessStore()
 const socialStore = useSocialStore()
 const bannerStore = useBannerStore()
+const flashSaleStore = useFlashSaleStore()
 
 useBusinessSeo()
 
@@ -20,6 +21,9 @@ await callOnce('app-init', () =>
     bannerStore.fetchBanner(),
     brandStore.fetchBrands(),
     socialStore.fetchSocialLinks(),
+    // Flash sale prices override catalog prices in every product section, so
+    // the list must be ready before any page renders a price.
+    flashSaleStore.fetchFlashSaleProducts(),
   ]),
 )
 
