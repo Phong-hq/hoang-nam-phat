@@ -56,6 +56,9 @@ export function useSeo(input: MaybeRefOrGetter<SeoMeta>) {
     ogTitle: () => meta.value.ogTitle ?? meta.value.title ?? siteName,
     ogDescription: () => meta.value.ogDescription ?? meta.value.description,
     ogImage: () => ogImage.value,
+    // Kích thước chỉ đúng với banner mặc định (1200x630); ảnh riêng của trang thì không khai.
+    ogImageWidth: () => (meta.value.ogImage ? undefined : 1200),
+    ogImageHeight: () => (meta.value.ogImage ? undefined : 630),
     ogType: () => (meta.value.ogType ?? 'website') as 'website' | 'article' | 'product',
     ogUrl: () => meta.value.ogUrl ?? canonical.value,
     ogSiteName: siteName,

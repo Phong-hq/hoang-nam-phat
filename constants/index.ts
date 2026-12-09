@@ -20,7 +20,7 @@ export const BUSINESS_POSTAL_ADDRESS = {
 // Shown wherever a product has no photo yet -- stands in for the missing thumbnail.
 export const PRODUCT_IMAGE_PLACEHOLDER = '/hnp_1.png'
 export const DEFAULT_TWITTER_CARD = 'summary_large_image' as const
-export const DEFAULT_ROBOTS = 'index, follow'
+export const DEFAULT_ROBOTS = 'index, follow, max-image-preview:large'
 export const CURRENCY = 'VND'
 export const CURRENCY_LOCALE = 'vi-VN'
 export const ITEMS_PER_PAGE = 20

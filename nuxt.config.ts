@@ -1,6 +1,6 @@
 ﻿// Nuxt 3 Enterprise Configuration
 // Centralizes all module, SSR, SEO, performance, and build settings
-import { SITE_URL, DEFAULT_OG_IMAGE } from './constants'
+import { SITE_URL, DEFAULT_OG_IMAGE, DEFAULT_ROBOTS } from './constants'
 
 export default defineNuxtConfig({
   compatibilityDate: '2024-11-01',
@@ -29,13 +29,11 @@ export default defineNuxtConfig({
       title: 'Thiết Bị Mạng & Camera Chính Hãng',
       meta: [
         { name: 'description', content: 'Hoàng Nam Phát cung cấp router, switch, WiFi, camera, tổng đài IP và thiết bị mạng chính hãng; giá tốt, tư vấn tận tâm, giao hàng toàn quốc.' },
-        { name: 'robots', content: 'index, follow' },
+        { name: 'robots', content: DEFAULT_ROBOTS },
         { name: 'theme-color', content: '#ffffff' },
         { property: 'og:type', content: 'website' },
         { property: 'og:site_name', content: 'Hoàng Nam Phát' },
         { property: 'og:image', content: `${SITE_URL}${DEFAULT_OG_IMAGE}` },
-        { property: 'og:image:width', content: '1200' },
-        { property: 'og:image:height', content: '630' },
         { name: 'twitter:card', content: 'summary_large_image' },
       ],
       link: [

@@ -63,7 +63,8 @@ export function useProductSeo(product: ProductDetail) {
     ogImage: image,
     ogType: 'product',
     ogUrl: canonicalUrl,
-    twitterCard: 'summary_large_image',
+    // Ảnh sản phẩm là ảnh vuông: card "summary" hiển thị nguyên ảnh, "large" sẽ cắt.
+    twitterCard: 'summary',
   })
 
   useBreadcrumb([
