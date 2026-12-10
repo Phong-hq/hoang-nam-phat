@@ -62,6 +62,10 @@ export interface ProductCatalogItem {
   product_options: ProductOption[]
   variants: ProductVariant
   images: string[]
+  // Đẩy SP lên khối "tương tự" (1 = ưu tiên, 0/null = thường); hết hạn sau
+  // priority_until ("YYYY-MM-DD HH:mm:ss", null = không hạn). BE cũ chưa trả 2 field này.
+  priority?: number | null
+  priority_until?: string | null
 }
 
 export interface ProductAdditionalDataItem {

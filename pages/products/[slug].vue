@@ -257,10 +257,9 @@
 
           <!-- Similar products -->
           <ProductSimilar
-            :current-slug="product.slug"
+            :products="similarProducts"
             :category-slug="product.category.slug"
             :sub-category="product.sub_category"
-            :brand-slug="product.brand?.slug"
           />
         </div>
 
@@ -295,7 +294,7 @@ import { useProductStore } from '~/stores/product.store'
 import { useProductPromoStore } from '~/stores/productPromo.store'
 import { useBusinessStore } from '~/stores/business.store'
 import { useFlashSaleStore } from '~/stores/flashSale.store'
-import { productCatalogService } from '~/services/productCatalog.service'
+import { useRelatedProducts } from '~/composables/useRelatedProducts'
 import type { ProductCatalogItem, ProductVariant } from '~/types'
 import type { SidebarProductItem } from '~/components/product/ProductSidebarList.vue'
 
@@ -468,33 +467,12 @@ const goToGallerySlide = (index: number) => {
   gallerySwiper.value?.slideTo(index)
 }
 
-const SIDEBAR_LIMIT = 6
-
-// The sidebar lists products from the same category. Some categories only hold
-// the product being viewed, which would leave the sidebar empty -- fall back to
-// a plain product list so there is always something to show.
-const { data: similarData } = await useAsyncData(
-  `similar-sidebar-${slug.value}`,
-  async (): Promise<{ items: ProductCatalogItem[]; fallback: boolean }> => {
-    if (!product.value) return { items: [], fallback: false }
-
-    const currentSlug = product.value.slug
-    const sameCategory = await productCatalogService
-      .getList({ category_slug: product.value.category.slug })
-      .catch(() => [] as ProductCatalogItem[])
-    const related = sameCategory.filter((p) => p.slug !== currentSlug)
-    if (related.length) return { items: related.slice(0, SIDEBAR_LIMIT), fallback: false }
-
-    const all = await productCatalogService.getList().catch(() => [] as ProductCatalogItem[])
-    return { items: all.filter((p) => p.slug !== currentSlug).slice(0, SIDEBAR_LIMIT), fallback: true }
-  },
-  { watch: [slug] },
-)
-
-const sidebarProducts = computed<ProductCatalogItem[]>(() => similarData.value?.items ?? [])
+// 1 lần tải cho cả khối "tương tự" (4 SP) và sidebar (6 SP tiếp, không trùng),
+// render ở server để Google thấy link nội bộ ngay trong HTML.
+const { similarProducts, sidebarProducts, sidebarIsFallback } = await useRelatedProducts(product)
 
 const sidebarSubtitle = computed(() =>
-  similarData.value?.fallback ? 'Sản phẩm khác' : 'Cùng danh mục sản phẩm',
+  sidebarIsFallback.value ? 'Sản phẩm khác' : 'Cùng danh mục sản phẩm',
 )
 
 const sidebarItems = computed<SidebarProductItem[]>(() =>

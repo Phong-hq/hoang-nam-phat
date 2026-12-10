@@ -10,7 +10,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useBestSellingStore } from '~/stores/bestSelling.store'
 import { useFlashSaleStore } from '~/stores/flashSale.store'
@@ -59,7 +59,11 @@ const items = computed<SidebarProductItem[]>(() =>
   }),
 )
 
-onMounted(() => {
-  bestSellingStore.fetchBestSellingProducts()
+// Tải ngay khi render ở server (không đợi onMounted) để link sản phẩm có sẵn trong
+// HTML -- Google đọc được từ trang tin tức / giải pháp / chính sách. Store tự bỏ qua
+// nếu đã có dữ liệu, và state Pinia được chuyển xuống trình duyệt qua payload SSR.
+await useAsyncData('best-selling-sidebar', async () => {
+  await bestSellingStore.fetchBestSellingProducts()
+  return true
 })
 </script>

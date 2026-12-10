@@ -49,6 +49,18 @@ export const productCatalogService = {
     return { items: res.items.map((item) => stripDetailOnlyFields(normalizeProductPrice(normalizeImages(item)))), meta: res._meta }
   },
 
+  // SP liên quan đã được BE xếp hạng (xem utils/relatedProducts.ts cho thứ tự).
+  // BE cũ chưa có endpoint này -> ném lỗi, nơi gọi tự xếp hạng ở FE.
+  async getRelated(slug: string, limit: number): Promise<ProductCatalogItem[]> {
+    const query = buildQueryString({ slug, limit })
+    const res = await httpClient.get<ApiListResponse<ApiProductListItem> | ApiProductListItem[]>(
+      `${PRODUCT_API_URL}/related${query}`,
+    )
+    const items = Array.isArray(res) ? res : res?.items
+    if (!Array.isArray(items)) throw new Error('related: unexpected response')
+    return items.map((item) => stripDetailOnlyFields(normalizeProductPrice(normalizeImages(item))))
+  },
+
   async getDetail(slug: string): Promise<ProductDetail> {
     const query = buildQueryString({ slug })
     const res = await httpClient.get<{ product: ApiProductDetail }>(`${PRODUCT_API_URL}/view${query}`)

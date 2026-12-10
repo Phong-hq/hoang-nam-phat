@@ -538,6 +538,13 @@ const products = computed(() => listData.value?.items ?? [])
 const isLoading = computed(() => status.value === 'pending')
 const totalPages = computed(() => listData.value?.meta?.pageCount ?? 1)
 
+// ?page vượt số trang (vd /category/switch?page=999) -> 404 thật, để Google không
+// lập chỉ mục hàng loạt trang rỗng. Chỉ khi API trả về bình thường: API lỗi thì
+// không biết số trang, giữ nguyên trang như cũ.
+if (status.value === 'success' && listData.value?.meta && currentPage.value > Math.max(1, listData.value.meta.pageCount)) {
+  throw createError({ statusCode: 404, statusMessage: 'Không tìm thấy trang' })
+}
+
 // ---------------------------------------------------------------------------
 // SEO: mỗi trang danh mục / danh mục phụ / thương hiệu có title, H1, mô tả riêng.
 // ---------------------------------------------------------------------------

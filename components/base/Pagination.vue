@@ -11,6 +11,11 @@
     >
       Prev
     </component>
+    <!-- Luôn có link trang đầu/cuối để Google đi tới mọi trang, kể cả trang xa. -->
+    <template v-if="showFirst">
+      <component :is="tagFor(1)" v-bind="attrsFor(1)" class="join-item btn btn-sm" @click="go($event, 1)">1</component>
+      <span v-if="firstVisible > 2" class="join-item btn btn-sm btn-disabled" aria-hidden="true">…</span>
+    </template>
     <component
       :is="tagFor(page)"
       v-for="page in visiblePages"
@@ -20,6 +25,15 @@
       :aria-current="page === currentPage ? 'page' : undefined"
       @click="go($event, page)"
     >{{ page }}</component>
+    <template v-if="showLast">
+      <span v-if="lastVisible < totalPages - 1" class="join-item btn btn-sm btn-disabled" aria-hidden="true">…</span>
+      <component
+        :is="tagFor(totalPages)"
+        v-bind="attrsFor(totalPages)"
+        class="join-item btn btn-sm"
+        @click="go($event, totalPages)"
+      >{{ totalPages }}</component>
+    </template>
     <component
       :is="tagFor(currentPage + 1)"
       v-bind="attrsFor(currentPage + 1)"
@@ -54,6 +68,11 @@ const visiblePages = computed(() => {
   for (let i = left; i <= right; i++) range.push(i)
   return range
 })
+
+const firstVisible = computed(() => visiblePages.value[0] ?? 1)
+const lastVisible = computed(() => visiblePages.value[visiblePages.value.length - 1] ?? props.totalPages)
+const showFirst = computed(() => firstVisible.value > 1)
+const showLast = computed(() => lastVisible.value < props.totalPages)
 
 function isValid(page: number) {
   return page >= 1 && page <= props.totalPages
