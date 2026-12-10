@@ -2,7 +2,7 @@
 // Đây là phương án tạm (fallback) khi BE chưa có endpoint related -- cùng một
 // thứ tự với BE để khi chuyển sang BE, kết quả không đổi:
 //   1. Độ liên quan: cùng hãng + cùng danh mục con > cùng danh mục con > cùng danh mục.
-//   2. Ưu tiên (priority = 1 và chưa hết hạn priority_until).
+//   2. Ưu tiên (is_promoted = 1 và chưa quá promoted_until).
 //   3. Độ giống SKU (tiền tố trùng dài nhất, vd RG-ES220GS-P <-> RG-ES220GS-P-V2).
 //   4. Mới hơn trước (id lớn hơn).
 // Khối "tương tự" (4 ô) chỉ nhận tối đa 2 SP ưu tiên, còn lại theo độ liên quan --
@@ -23,10 +23,10 @@ export interface RelatedTarget {
 }
 
 export function isPriorityActive(item: ProductCatalogItem, now = Date.now()): boolean {
-  if (Number(item.priority) !== 1) return false
-  if (!item.priority_until) return true
+  if (Number(item.is_promoted) !== 1) return false
+  if (!item.promoted_until) return true
   // ERP trả "YYYY-MM-DD HH:mm:ss" -> đổi sang dạng ISO để Date đọc được.
-  const until = Date.parse(item.priority_until.replace(' ', 'T'))
+  const until = Date.parse(item.promoted_until.replace(' ', 'T'))
   return Number.isNaN(until) || until >= now
 }
 
