@@ -4,8 +4,25 @@
 
 import { SITE_NAME, SITE_URL, DEFAULT_OG_IMAGE, DEFAULT_LOGO, BUSINESS_POSTAL_ADDRESS } from '~/constants'
 
+// Profile URL for schema.org sameAs: http(s) only, without query string or hash
+// (the CMS Facebook link carries "?ref=embed_page#"). A zalo.me/<phone> link is a
+// personal chat link, not a profile of the business, so it is left out; a Zalo OA
+// link (zalo.me/<18-19 digit OA id>) is kept.
+function toProfileUrl(raw: string | null | undefined): string | null {
+  if (!raw) return null
+  try {
+    const url = new URL(raw.trim())
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null
+    if (url.hostname.endsWith('zalo.me') && /^\/(0|84)\d{8,10}\/?$/.test(url.pathname)) return null
+    return `${url.origin}${url.pathname}`
+  } catch {
+    return null
+  }
+}
+
 export function useBusinessSeo() {
   const businessStore = useBusinessStore()
+  const socialStore = useSocialStore()
   const runtimeConfig = useRuntimeConfig()
   const siteUrl = runtimeConfig.public.siteUrl || SITE_URL
 
@@ -42,6 +59,14 @@ export function useBusinessSeo() {
   // during SSR) so the schema is in the server HTML as soon as business_info has loaded.
   const businessJsonLd = computed(() => {
     const info = businessStore.businessInfo
+    const social = socialStore.socialLinks
+    const sameAs = [
+      ...new Set(
+        [social?.facebook, social?.youtube, social?.tiktok, social?.instagram, social?.zalo]
+          .map(toProfileUrl)
+          .filter((url): url is string => !!url),
+      ),
+    ]
     return JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'LocalBusiness',
@@ -52,6 +77,7 @@ export function useBusinessSeo() {
       email: info?.email,
       telephone: info?.phone[0],
       address: BUSINESS_POSTAL_ADDRESS,
+      sameAs: sameAs.length ? sameAs : undefined,
     })
   })
 
