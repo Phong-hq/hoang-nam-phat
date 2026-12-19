@@ -15,7 +15,7 @@
         class="card bg-white border border-base-200 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 rounded-xl overflow-hidden"
         @click="productStore.setSelectedProduct(item)"
       >
-        <figure class="aspect-square overflow-hidden bg-base-200">
+        <figure class="aspect-square overflow-hidden bg-base-200 p-4">
           <NuxtImg
             format="webp"
             fit="inside"
@@ -26,7 +26,7 @@
             loading="lazy"
             decoding="async"
             sizes="(max-width: 640px) 50vw, 300px"
-            class="w-full h-full object-cover"
+            class="w-full h-full object-contain mix-blend-multiply"
           />
         </figure>
         <div class="card-body p-3">
