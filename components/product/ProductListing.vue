@@ -10,8 +10,20 @@
           <span v-else class="text-base-content/70">{{ crumb.name }}</span>
         </template>
       </nav>
-      <h1 class="text-3xl font-bold" :class="pageIntro ? 'mb-2' : 'mb-8'">{{ pageHeading }}</h1>
-      <p v-if="pageIntro" class="text-base-content/60 mb-8 max-w-3xl">{{ pageIntro }}</p>
+      <h1 class="text-3xl font-bold" :class="pageIntro || brandCategoryLinks.length ? 'mb-2' : 'mb-8'">{{ pageHeading }}</h1>
+      <p v-if="pageIntro" class="text-base-content/60 max-w-3xl" :class="brandCategoryLinks.length ? 'mb-4' : 'mb-8'">{{ pageIntro }}</p>
+      <!-- Trang thương hiệu: link thật sang từng danh mục có hàng của hãng ("Switch POE TP-Link"...),
+           để khách và Google đi thẳng vào nhóm sản phẩm chính. -->
+      <nav v-if="brandCategoryLinks.length" :aria-label="`Danh mục ${pageName}`" class="flex flex-wrap gap-2 mb-8">
+        <NuxtLink
+          v-for="link in brandCategoryLinks"
+          :key="link.key"
+          :to="link.to"
+          class="rounded-full border border-base-200 bg-white px-3 py-1.5 text-sm font-medium text-base-content/70 hover:border-primary/30 hover:text-primary transition-colors"
+        >
+          {{ link.label }}
+        </NuxtLink>
+      </nav>
 
       <div class="flex gap-6 items-start">
         <!-- Left sidebar: filter -->
@@ -552,7 +564,32 @@ const pageName = computed(
   () => selectedSubCategoryChild.value?.name ?? selectedCategory.value?.name ?? pageBrand.value?.name ?? '',
 )
 
-const pageHeading = computed(() => pageName.value || 'Tất cả sản phẩm')
+// Trang thương hiệu: H1 nói rõ ý định mua ("TP-Link chính hãng") thay vì chỉ tên hãng.
+const pageHeading = computed(() => {
+  if (!pageName.value) return 'Tất cả sản phẩm'
+  return pageBrand.value && !selectedCategory.value ? `${pageName.value} chính hãng` : pageName.value
+})
+
+// Danh mục / danh mục phụ có hàng của hãng đang xem, theo thứ tự cây danh mục.
+// Link dạng /category/<slug>?brand=<id>: trang danh mục đã lọc sẵn theo hãng.
+const brandCategoryLinks = computed(() => {
+  const brand = pageBrand.value
+  if (!brand || selectedCategory.value) return []
+  const hasBrand = (list?: CategoryBrand[]) => !!list?.some((b) => b.id === brand.id)
+  const query = { brand: String(brand.id) }
+  return categoryStore.categories.flatMap((category) => {
+    const subs = (category.children ?? []).filter((sub) => hasBrand(sub.brands))
+    if (!hasBrand(category.brands) && !subs.length) return []
+    return [
+      { key: category.slug, label: `${category.name} ${brand.name}`, to: { path: categoryPath(category.slug), query } },
+      ...subs.map((sub) => ({
+        key: `${category.slug}/${sub.slug}`,
+        label: `${sub.name} ${brand.name}`,
+        to: { path: categoryPath(category.slug, sub.slug), query },
+      })),
+    ]
+  })
+})
 
 // Mô tả nhập trong ERP (danh mục / thương hiệu); trống thì dùng câu mặc định theo tên.
 const pageIntro = computed(() => {
