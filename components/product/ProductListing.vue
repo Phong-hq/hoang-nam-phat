@@ -173,13 +173,13 @@
                 </figure>
                 <div class="card-body p-4 flex flex-col flex-1">
                   <span v-if="item.brand" class="badge badge-ghost badge-sm">{{ item.brand.name }}</span>
-                  <h2 class="card-title text-sm leading-snug line-clamp-3 h-[4.125rem]">{{ item.name }}</h2>
+                  <!-- h3: H2 dành cho các khối của trang (danh mục, nội dung SEO), tên sản phẩm là cấp dưới. -->
+                  <h3 class="card-title text-sm leading-snug line-clamp-3 h-[4.125rem]">{{ item.name }}</h3>
                   <div class="mt-1 min-h-[34px]">
-                    <div
-                      class="text-xs text-base-content/40 line-through leading-none mb-0.5"
-                      :class="{ invisible: !priceOf(item).originalPrice }"
-                    >
-                      {{ formatCurrency(priceOf(item).originalPrice ?? 0) }}
+                    <!-- Không có giá gốc thì giữ chỗ trống (&nbsp;) cho thẳng hàng, không in "0 ₫" ẩn vào HTML. -->
+                    <div class="text-xs text-base-content/40 line-through leading-none mb-0.5">
+                      <template v-if="priceOf(item).originalPrice">{{ formatCurrency(priceOf(item).originalPrice!) }}</template>
+                      <template v-else>&nbsp;</template>
                     </div>
                     <p class="text-primary font-bold">{{ formatPrice(priceOf(item).price) }}</p>
                   </div>
@@ -249,6 +249,7 @@ import { useUiStore } from '~/stores/ui.store'
 import { productCatalogService } from '~/services/productCatalog.service'
 import { categoryService } from '~/services/category.service'
 import { brandService } from '~/services/brand.service'
+import { SITE_URL } from '~/constants'
 import type { ProductCatalogItem } from '~/types/productCatalog'
 import type { BreadcrumbItem, CategoryBrand, ProductCategoryChild, ProductQueryParams } from '~/types'
 
@@ -653,6 +654,43 @@ useSeo(() => {
         ? `${intro}Mua ${name} chính hãng tại Hoàng Nam Phát: giá tốt, bảo hành chính hãng, tư vấn tận tâm, giao hàng toàn quốc.`
         : 'Khám phá router, switch, WiFi, camera, tổng đài IP và thiết bị mạng chính hãng tại Hoàng Nam Phát.'),
   }
+})
+
+// JSON-LD CollectionPage + ItemList: cho Google biết đây là trang liệt kê sản phẩm của
+// danh mục / thương hiệu, kèm danh sách sản phẩm ở trang hiện tại. Dùng getter để
+// đổi theo ?page= mà không cần remount. URL khớp canonical (chỉ giữ ?page=).
+const runtimeConfig = useRuntimeConfig()
+const siteUrl = (runtimeConfig.public.siteUrl || SITE_URL).replace(/\/$/, '')
+const collectionJsonLd = computed(() => {
+  const path = route.path === '/' ? '/' : route.path.replace(/\/+$/, '')
+  const pageUrl = `${siteUrl}${path}${currentPage.value > 1 ? `?page=${currentPage.value}` : ''}`
+  const offset = (currentPage.value - 1) * PER_PAGE
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: pageHeading.value,
+    url: pageUrl,
+    ...(pageIntro.value ? { description: pageIntro.value } : {}),
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: products.value.length,
+      itemListElement: products.value.map((item, index) => ({
+        '@type': 'ListItem',
+        position: offset + index + 1,
+        name: item.name,
+        url: `${siteUrl}/products/${item.slug}`,
+      })),
+    },
+  }
+})
+useHead({
+  script: [
+    {
+      key: 'jsonld-collection',
+      type: 'application/ld+json',
+      innerHTML: () => JSON.stringify(collectionJsonLd.value),
+    },
+  ],
 })
 
 // Đoạn giới thiệu SEO dài (HTML) -- tải riêng qua API view vì cây danh mục không chứa nó.
