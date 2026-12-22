@@ -18,7 +18,7 @@
             <span class="text-gray-600 truncate">{{ item.title }}</span>
           </nav>
           <h1 class="heading-1 mb-2">{{ item.title }}</h1>
-          <p v-if="item.description" class="heading-2 max-w-2xl">{{ item.description }}</p>
+          <p v-if="item.description" class="heading-2">{{ item.description }}</p>
           <p class="text-xs text-gray-400 mt-3">Cập nhật: {{ formatDate(item.updated_at) }}</p>
         </div>
       </div>
