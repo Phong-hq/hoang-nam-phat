@@ -27,7 +27,7 @@
         <li v-for="brand in brands" :key="brand.slug">
           <NuxtLink
             :to="brandPath(brand.slug)"
-            class="group h-full flex flex-col items-center justify-center gap-3 rounded-xl border border-base-200 bg-white p-4 hover:shadow-lg hover:border-primary/20 transition-all duration-300"
+            class="group h-full flex flex-col items-center justify-center rounded-xl border border-base-200 bg-white p-4 hover:shadow-lg hover:border-primary/20 transition-all duration-300"
           >
             <div class="w-full h-[74px] flex items-center justify-center">
               <img
@@ -37,11 +37,11 @@
                 class="w-auto h-auto max-w-full max-h-full object-contain"
                 loading="lazy"
               >
-              <span v-else class="text-sm font-extrabold text-base-content/70 tracking-wide">{{ brand.name }}</span>
+              <span
+                v-else
+                class="text-sm font-extrabold text-base-content/70 tracking-wide text-center group-hover:text-primary transition-colors"
+              >{{ brand.name }}</span>
             </div>
-            <span class="text-sm font-medium text-base-content group-hover:text-primary transition-colors text-center">
-              {{ brand.name }}
-            </span>
           </NuxtLink>
         </li>
       </ul>
