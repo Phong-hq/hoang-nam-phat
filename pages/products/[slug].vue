@@ -132,7 +132,16 @@
             <!-- Product info -->
             <div class="product-info space-y-4 lg:col-span-3">
               <div class="flex items-center gap-2 flex-wrap">
-                <span v-if="product.brand" class="badge badge-primary">{{ product.brand.name }}</span>
+                <!-- Link về trang hãng: mỗi trang sản phẩm thành một link nội bộ cho "<hãng> chính hãng". -->
+                <NuxtLink
+                  v-if="product.brand?.slug"
+                  :to="brandPath(product.brand.slug)"
+                  :title="`${product.brand.name} chính hãng`"
+                  class="badge badge-primary hover:brightness-110 transition"
+                >
+                  {{ product.brand.name }} chính hãng
+                </NuxtLink>
+                <span v-else-if="product.brand" class="badge badge-primary">{{ product.brand.name }}</span>
                 <span class="badge badge-ghost">{{ product.category.name }}</span>
                 <span v-if="product.sub_category" class="badge badge-ghost">{{ product.sub_category.name }}</span>
               </div>
@@ -285,7 +294,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import type { Swiper as SwiperType } from 'swiper'
-import { formatCurrency, formatPrice, getProductImages, getProductThumbnail, resolveOembedTags } from '~/utils'
+import { brandPath, formatCurrency, formatPrice, getProductImages, getProductThumbnail, resolveOembedTags } from '~/utils'
 import { PRODUCT_IMAGE_PLACEHOLDER } from '~/constants'
 import { useProductCatalog } from '~/composables/useProductCatalog'
 import { useCartStore } from '~/stores/cart.store'
